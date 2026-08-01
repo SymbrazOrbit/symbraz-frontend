@@ -1,0 +1,56 @@
+<svg width="900" height="700" viewBox="0 0 900 700" xmlns="http://www.w3.org/2000/svg">
+<title>Symbraz Orbit - approved logo lockups and icon variants</title>
+
+<!-- ============ PRIMARY LOCKUP - LIGHT SURFACE ============ -->
+<g id="primary-light">
+  <rect x="0" y="0" width="900" height="220" fill="#FFFFFF"/>
+  <circle cx="140" cy="110" r="55" fill="none" stroke="#0B117A" stroke-width="15" stroke-dasharray="0 254"/>
+  <path d="M 188 110 A 55 55 0 1 1 188 85" fill="none" stroke="#0B117A" stroke-width="15" stroke-linecap="round"/>
+  <ellipse cx="140" cy="110" rx="80" ry="30" fill="none" stroke="#F76206" stroke-width="2.5" stroke-dasharray="4 5" transform="rotate(-20 140 110)"/>
+  <circle cx="216" cy="93" r="6" fill="#F76206"/>
+  <text x="250" y="105" font-family="'Zen Dots', sans-serif" font-size="32" fill="#0B117A">SYMBRAZ</text>
+  <text x="250" y="140" font-family="'Zen Dots', sans-serif" font-size="22" fill="#F76206" letter-spacing="6">ORBIT</text>
+</g>
+
+<!-- ============ PRIMARY LOCKUP - DARK SURFACE ============ -->
+<g id="primary-dark">
+  <rect x="0" y="240" width="900" height="220" fill="#0E1016"/>
+  <circle cx="140" cy="350" r="55" fill="none" stroke="#4A52D6" stroke-width="15" stroke-dasharray="0 254"/>
+  <path d="M 188 350 A 55 55 0 1 1 188 325" fill="none" stroke="#4A52D6" stroke-width="15" stroke-linecap="round"/>
+  <ellipse cx="140" cy="350" rx="80" ry="30" fill="none" stroke="#FF8A3D" stroke-width="2.5" stroke-dasharray="4 5" transform="rotate(-20 140 350)"/>
+  <circle cx="216" cy="333" r="6" fill="#FF8A3D"/>
+  <text x="250" y="345" font-family="'Zen Dots', sans-serif" font-size="32" fill="#4A52D6">SYMBRAZ</text>
+  <text x="250" y="380" font-family="'Zen Dots', sans-serif" font-size="22" fill="#FF8A3D" letter-spacing="6">ORBIT</text>
+</g>
+
+<!-- ============ ICON VARIANTS (mark only, no orbit ellipse, no wordmark) ============ -->
+<g id="icon-navy-fill">
+  <rect x="60" y="500" width="150" height="150" rx="32" fill="#0B117A"/>
+  <circle cx="130" cy="575" r="38" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-dasharray="0 240"/>
+  <path d="M 163 575 A 38 38 0 1 1 163 558" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="167" cy="546" r="6" fill="#F76206"/>
+</g>
+
+<g id="icon-white-fill">
+  <rect x="250" y="500" width="150" height="150" rx="32" fill="#FFFFFF" stroke="#E2E4EC" stroke-width="1"/>
+  <circle cx="320" cy="575" r="38" fill="none" stroke="#0B117A" stroke-width="11" stroke-dasharray="0 240"/>
+  <path d="M 353 575 A 38 38 0 1 1 353 558" fill="none" stroke="#0B117A" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="357" cy="546" r="6" fill="#F76206"/>
+</g>
+
+<g id="icon-dark-surface">
+  <rect x="440" y="500" width="150" height="150" rx="32" fill="#181B24" stroke="#2C303C" stroke-width="1"/>
+  <circle cx="510" cy="575" r="38" fill="none" stroke="#4A52D6" stroke-width="11" stroke-dasharray="0 240"/>
+  <path d="M 543 575 A 38 38 0 1 1 543 558" fill="none" stroke="#4A52D6" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="547" cy="546" r="6" fill="#FF8A3D"/>
+</g>
+
+<!-- ============ MONOCHROME (single-color use: stamps, embossing, fax) ============ -->
+<g id="icon-mono">
+  <rect x="630" y="500" width="150" height="150" rx="32" fill="none" stroke="#131521" stroke-width="1"/>
+  <circle cx="700" cy="575" r="38" fill="none" stroke="#131521" stroke-width="11" stroke-dasharray="0 240"/>
+  <path d="M 733 575 A 38 38 0 1 1 733 558" fill="none" stroke="#131521" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="737" cy="546" r="6" fill="#131521"/>
+</g>
+
+</svg>

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Zen_Dots } from "next/font/google";
+import { ThemeProvider } from "@/components/theme-provider";
+import { QueryProvider } from "@/providers/query-provider";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -21,9 +23,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${zenDots.variable}`}>
-      <body className="bg-background font-sans text-ink antialiased">
-        {children}
+    <html
+      lang="en"
+      className={`${inter.variable} ${zenDots.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="bg-surface-bg font-sans text-text-primary antialiased">
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          <QueryProvider>{children}</QueryProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

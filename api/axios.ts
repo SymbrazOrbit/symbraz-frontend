@@ -17,10 +17,6 @@ axiosInstance.interceptors.request.use((config) => {
   return config;
 });
 
-// Intentionally left as a pass-through for now. This is the hook point for
-// automatic refresh-token handling once the backend confirms a refresh
-// endpoint — not implemented here since guessing at that contract would be
-// worse than leaving it explicit.
 axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => Promise.reject(error)

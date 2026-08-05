@@ -28,7 +28,7 @@ export default function SignupPage() {
           Create your account
         </h1>
         <p className="mt-2 text-sm text-text-secondary">
-          Set up your account in a couple of minutes — you&apos;ll choose how
+          Set up your account in a couple of minutes - you&apos;ll choose how
           you want to use Symbraz Orbit right after.
         </p>
 

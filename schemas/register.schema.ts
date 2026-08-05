@@ -19,7 +19,7 @@ export const registerSchema = z.object({
   phone: z.string().trim().min(7, "Enter a valid phone number"),
   password: passwordSchema,
 
-  // Optional per confirmed backend DTO
+  // Optionals
   country: z.string().optional(),
   state: z.string().optional(),
   city: z.string().optional(),

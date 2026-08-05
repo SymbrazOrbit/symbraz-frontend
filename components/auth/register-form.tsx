@@ -18,8 +18,6 @@ import { buttonVariants } from "@/components/ui/button";
 import { PasswordField } from "./password-field";
 import { cn } from "@/lib/utils";
 
-// Trimmed placeholder lists — swap for a full ISO-3166 / IANA timezone
-// dataset before this ships.
 const COUNTRIES = [
   "Nigeria",
   "United States",
@@ -40,11 +38,11 @@ const LANGUAGES = [
   "Swahili",
 ];
 const TIMEZONES = [
-  "GMT+1 — Lagos",
-  "GMT+0 — London",
-  "GMT-5 — New York",
-  "GMT+3 — Nairobi",
-  "GMT+5:30 — Mumbai",
+  "GMT+1 - Lagos",
+  "GMT+0 - London",
+  "GMT-5 - New York",
+  "GMT+3 - Nairobi",
+  "GMT+5:30 - Mumbai",
 ];
 
 export function RegisterForm() {

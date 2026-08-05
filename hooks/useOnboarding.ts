@@ -14,11 +14,6 @@ import {
 
 type Role = "learner" | "tutor" | "employer";
 
-/**
- * Calls all selected profile endpoints in parallel via Promise.all().
- * If any fail, the entire mutation fails (all-or-nothing).
- * On success, stores roles to localStorage and navigates to the primary role's dashboard.
- */
 export function useOnboarding() {
   const router = useRouter();
 
@@ -37,13 +32,11 @@ export function useOnboarding() {
         calls.push(createEmployerProfile());
       }
 
-      // Fire all calls in parallel; if any fail, the whole mutation fails
       await Promise.all(calls);
 
       return selectedRoles;
     },
     onSuccess: (selectedRoles) => {
-      // Store completion data and redirect to primary role's dashboard
       setOnboardingComplete(selectedRoles);
       const primaryRoute = getDashboardRoute(selectedRoles[0]);
       router.push(primaryRoute);

@@ -24,30 +24,25 @@ export default function OnboardingPage() {
   const [mounted, setMounted] = useState(false);
   const mutation = useOnboarding();
 
-  // Access token gating + re-entry prevention
   useEffect(() => {
     const token = getAccessToken();
 
-    // No token → redirect to login
     if (!token) {
       router.push("/login");
       return;
     }
 
-    // Already completed → redirect to their primary role's dashboard
     const completed = getOnboardingComplete();
     if (completed) {
       const route = getDashboardRoute(completed.primaryRole);
       router.push(route);
       return;
     }
-
-    // All checks passed, render the page
     setMounted(true);
   }, [router]);
 
   if (!mounted) {
-    return null; // Render nothing while redirecting
+    return null; 
   }
 
   function handleSubmit(e: React.FormEvent) {

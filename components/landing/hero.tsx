@@ -25,8 +25,8 @@ export function Hero() {
           </h1>
 
           <p className="mt-6 max-w-md text-base leading-relaxed text-ink-secondary">
-            Symbraz Orbit is one account that moves between roles — book a
-            tutor, take on consulting work, or hire an expert — without
+            Symbraz Orbit is one account that moves between roles - book a
+            tutor, take on consulting work, or hire an expert - without
             switching logins, wallets, or dashboards.
           </p>
 
@@ -46,7 +46,7 @@ export function Hero() {
           </div>
 
           <p className="mt-6 text-xs text-ink-secondary">
-            Start as a Learner, Tutor, or Employer — add another role later
+            Start as a Learner, Tutor, or Employer - add another role later
             from your account whenever you&apos;re ready.
           </p>
         </motion.div>

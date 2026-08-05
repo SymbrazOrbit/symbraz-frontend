@@ -2,15 +2,6 @@ import * as React from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/**
- * Native <select>, not a Base UI primitive. Your components.json points at
- * "base-nova" + @base-ui/react, and a real Base UI Select would likely be
- * the more consistent long-term choice (better custom styling, listbox
- * behavior) — but building that correctly without seeing your Base UI
- * version/conventions risks guessing wrong. This is a deliberately safe,
- * fully-functional placeholder; swap it for `npx shadcn add select` output
- * when you have a moment, and this file's usages won't need to change much.
- */
 function Select({ className, children, ...props }: React.ComponentProps<"select">) {
   return (
     <div className="relative">

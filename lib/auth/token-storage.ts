@@ -27,10 +27,6 @@ export function clearTokens() {
   localStorage.removeItem(REFRESH_TOKEN_KEY);
 }
 
-/**
- * Not wired into any UI yet (out of scope for this task) — provided so the
- * next feature that needs "log the user out" doesn't reinvent this.
- */
 export function logout() {
   clearTokens();
   if (isBrowser()) window.location.href = "/login";

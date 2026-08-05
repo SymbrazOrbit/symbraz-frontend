@@ -1,9 +1,5 @@
 import { axiosInstance } from "./axios";
 
-/**
- * Each role has its own profile creation endpoint. These functions are called
- * in parallel via Promise.all() in the onboarding mutation, not sequentially.
- */
 
 export async function createLearnerProfile(): Promise<void> {
   await axiosInstance.post("/learner-profiles/me");

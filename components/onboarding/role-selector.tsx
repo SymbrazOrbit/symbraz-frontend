@@ -54,7 +54,7 @@ export function RoleSelector({ selectedRoles, onChange }: RoleSelectorProps) {
               "flex w-full items-center gap-4 rounded-md border p-4 text-left transition-colors",
               isSelected
                 ? "border-primary bg-primary/5"
-                : "border-border bg-surface-card hover:border-primary-light"
+                : "border-border bg-surface-card hover:border-primary-light",
             )}
           >
             {/* Checkbox circle */}
@@ -63,18 +63,17 @@ export function RoleSelector({ selectedRoles, onChange }: RoleSelectorProps) {
                 "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
                 isSelected
                   ? "border-primary bg-primary text-white"
-                  : "border-border"
+                  : "border-border",
               )}
             >
               {isSelected && <Check className="h-3 w-3" />}
             </span>
 
-            {/* Icon + text */}
             <span className="flex-1">
               <span
                 className={cn(
                   "block text-sm font-semibold",
-                  isSelected ? "text-primary" : "text-text-primary"
+                  isSelected ? "text-primary" : "text-text-primary",
                 )}
               >
                 {role.title}
@@ -84,11 +83,10 @@ export function RoleSelector({ selectedRoles, onChange }: RoleSelectorProps) {
               </span>
             </span>
 
-            {/* Role icon */}
             <role.icon
               className={cn(
                 "h-5 w-5 shrink-0",
-                isSelected ? "text-primary" : "text-text-secondary"
+                isSelected ? "text-primary" : "text-text-secondary",
               )}
             />
           </button>

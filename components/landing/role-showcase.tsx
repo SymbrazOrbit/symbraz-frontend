@@ -10,10 +10,10 @@ const roles = [
     label: "Learner",
     icon: GraduationCap,
     headline:
-      "Find the right tutor, book, and learn — without leaving one dashboard.",
+      "Find the right tutor, book, and learn - without leaving one dashboard.",
     points: [
       "Search and book verified tutors by skill, price, or availability",
-      "Pay straight from your wallet — funds sit in escrow until the session happens",
+      "Pay straight from your wallet - funds sit in escrow until the session happens",
       "Join communities, track certificates, and keep every past session on file",
     ],
   },
@@ -22,7 +22,7 @@ const roles = [
     label: "Tutor",
     icon: Presentation,
     headline:
-      "Teach, consult, and get paid — with your schedule in your control.",
+      "Teach, consult, and get paid - with your schedule in your control.",
     points: [
       "List 1:1 sessions, group classes, or consulting packages with your own pricing",
       "Manage bookings, students, and employer requests from one inbox",
@@ -34,7 +34,7 @@ const roles = [
     label: "Employer",
     icon: Briefcase,
     headline:
-      "Post work, review experts, and hire — with escrow-backed contracts.",
+      "Post work, review experts, and hire - with escrow-backed contracts.",
     points: [
       "Search experts by skill, industry, rate, and verified status",
       "Move candidates through a clear pipeline, from application to contract",
@@ -61,8 +61,6 @@ export function RoleShowcase() {
           </h2>
         </div>
 
-        {/* Tabs — same interaction language as the in-product role switcher:
-            switching updates content in place, nothing navigates away. */}
         <div
           role="tablist"
           aria-label="Product roles"

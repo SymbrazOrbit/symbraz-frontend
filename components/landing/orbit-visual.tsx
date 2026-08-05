@@ -9,18 +9,6 @@ const roles = [
   { label: "Employer", angle: 150 },
 ] as const;
 
-/**
- * The product's core mechanic — one identity, three roles you switch
- * between — mirrors the logo's own construction: a fixed mark with a
- * dashed orbit ring and an orange satellite crossing it. This is the
- * page's one deliberate signature moment; everything else stays quiet.
- *
- * Two independent rotations:
- *  - the role-chip ring, slow (44s), each chip counter-rotates to stay
- *    upright as its wrapper orbits
- *  - the satellite dot, faster (14s), same direction, unconnected to the
- *    chips — a literal nod to the logo's satellite crossing the C's gap
- */
 export function OrbitVisual() {
   const reduceMotion = useReducedMotion();
 
@@ -50,15 +38,15 @@ export function OrbitVisual() {
       className="relative mx-auto aspect-square w-full max-w-[420px]"
       aria-hidden="true"
     >
-      {/* dashed orbit path */}
+      
       <div className="absolute inset-0 rounded-full border-2 border-dashed border-accent/30" />
 
-      {/* satellite dot, faster orbit */}
+      
       <motion.div className="absolute inset-0" {...dotSpin}>
         <div className="absolute left-1/2 top-0 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-[0_0_14px_rgba(247,98,6,0.55)]" />
       </motion.div>
 
-      {/* role chips, slow orbit */}
+      
       <motion.div className="absolute inset-0" {...ringSpin}>
         {roles.map((role) => (
           <div
@@ -79,7 +67,7 @@ export function OrbitVisual() {
         ))}
       </motion.div>
 
-      {/* center mark */}
+      
       <div className="absolute inset-0 flex items-center justify-center">
         <div className="flex flex-col h-24 w-24 items-center justify-center rounded-full bg-primary font-display text-2xl text-white shadow-raised">
           <Wallet className="h-6 w-6" aria-hidden="true" />

@@ -10,9 +10,9 @@ const zenDots = Zen_Dots({
 });
 
 export const metadata: Metadata = {
-  title: "Symbraz Orbit — Learn. Teach. Hire. One account.",
+  title: "Symbraz Orbit - Learn. Teach. Hire. One account.",
   description:
-    "One Symbraz Orbit account lets you learn from tutors, teach and consult, or hire experts — switch roles in a click, with one wallet and one dashboard shared across all of them.",
+    "One Symbraz Orbit account lets you learn from tutors, teach and consult, or hire experts - switch roles in a click, with one wallet and one dashboard shared across all of them.",
 };
 
 export default function RootLayout({

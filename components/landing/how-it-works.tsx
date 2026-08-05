@@ -6,7 +6,7 @@ const steps = [
   {
     n: "01",
     title: "Select & schedule",
-    body: "Pick a service, choose a time — both your and the tutor's local time are shown before you confirm.",
+    body: "Pick a service, choose a time - both your and the tutor's local time are shown before you confirm.",
   },
   {
     n: "02",
@@ -16,7 +16,7 @@ const steps = [
   {
     n: "03",
     title: "Meet in your workspace",
-    body: "Video, chat, whiteboard, and file sharing — auto-created for every booking, no extra app.",
+    body: "Video, chat, whiteboard, and file sharing - auto-created for every booking, no extra app.",
   },
   {
     n: "04",

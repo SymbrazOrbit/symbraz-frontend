@@ -12,7 +12,7 @@ const features = [
   {
     icon: Sparkles,
     title: "AI that stays in the background",
-    body: "Recommendations, meeting summaries, and proposal drafts — always labeled, always reviewed before anything sends.",
+    body: "Recommendations, meeting summaries, and proposal drafts - always labeled, always reviewed before anything sends.",
   },
   {
     icon: Users,

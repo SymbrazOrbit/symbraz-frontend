@@ -38,15 +38,12 @@ export function OrbitVisual() {
       className="relative mx-auto aspect-square w-full max-w-[420px]"
       aria-hidden="true"
     >
-      
       <div className="absolute inset-0 rounded-full border-2 border-dashed border-accent/30" />
 
-      
       <motion.div className="absolute inset-0" {...dotSpin}>
         <div className="absolute left-1/2 top-0 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-[0_0_14px_rgba(247,98,6,0.55)]" />
       </motion.div>
 
-      
       <motion.div className="absolute inset-0" {...ringSpin}>
         {roles.map((role) => (
           <div
@@ -66,7 +63,6 @@ export function OrbitVisual() {
           </div>
         ))}
       </motion.div>
-
       
       <div className="absolute inset-0 flex items-center justify-center">
         <div className="flex flex-col h-24 w-24 items-center justify-center rounded-full bg-primary font-display text-2xl text-white shadow-raised">

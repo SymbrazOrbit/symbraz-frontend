@@ -13,9 +13,6 @@ export function SiteHeader() {
     <header className="sticky top-0 z-50 border-b border-border bg-surface/80 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
         <Link href="/" className="flex items-center gap-2">
-          {/* <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary font-display text-sm text-white">
-            C
-          </span> */}
           <svg width="26" height="26" viewBox="0 0 60 60" aria-hidden="true">
             <circle cx="28" cy="28" r="14" fill="none" stroke="#0B117A" strokeWidth="6" />
             <ellipse cx="28" cy="28" rx="21" ry="8" fill="none" stroke="#F76206" strokeWidth="1.2" strokeDasharray="2 2" transform="rotate(-20 28 28)" />

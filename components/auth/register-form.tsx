@@ -5,7 +5,10 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, Loader2 } from "lucide-react";
-import { registerSchema, type RegisterFormValues } from "@/schemas/register.schema";
+import {
+  registerSchema,
+  type RegisterFormValues,
+} from "@/schemas/register.schema";
 import { useRegister } from "@/hooks/useRegister";
 import { getRegisterErrorMessage } from "@/lib/get-error-message";
 import { Input } from "@/components/ui/input";
@@ -17,9 +20,32 @@ import { cn } from "@/lib/utils";
 
 // Trimmed placeholder lists — swap for a full ISO-3166 / IANA timezone
 // dataset before this ships.
-const COUNTRIES = ["Nigeria", "United States", "United Kingdom", "Kenya", "South Africa", "Canada", "Germany", "India"];
-const LANGUAGES = ["English", "French", "Arabic", "Spanish", "Portuguese", "Hausa", "Swahili"];
-const TIMEZONES = ["GMT+1 — Lagos", "GMT+0 — London", "GMT-5 — New York", "GMT+3 — Nairobi", "GMT+5:30 — Mumbai"];
+const COUNTRIES = [
+  "Nigeria",
+  "United States",
+  "United Kingdom",
+  "Kenya",
+  "South Africa",
+  "Canada",
+  "Germany",
+  "India",
+];
+const LANGUAGES = [
+  "English",
+  "French",
+  "Arabic",
+  "Spanish",
+  "Portuguese",
+  "Hausa",
+  "Swahili",
+];
+const TIMEZONES = [
+  "GMT+1 — Lagos",
+  "GMT+0 — London",
+  "GMT-5 — New York",
+  "GMT+3 — Nairobi",
+  "GMT+5:30 — Mumbai",
+];
 
 export function RegisterForm() {
   const {
@@ -72,32 +98,75 @@ export function RegisterForm() {
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <Label htmlFor="firstName">First name</Label>
-          <Input id="firstName" autoComplete="given-name" aria-invalid={!!errors.firstName} {...register("firstName")} />
-          {errors.firstName && <p className="mt-1.5 text-xs text-error">{errors.firstName.message}</p>}
+          <Input
+            id="firstName"
+            autoComplete="given-name"
+            aria-invalid={!!errors.firstName}
+            {...register("firstName")}
+          />
+          {errors.firstName && (
+            <p className="mt-1.5 text-xs text-error">
+              {errors.firstName.message}
+            </p>
+          )}
         </div>
         <div>
           <Label htmlFor="lastName">Last name</Label>
-          <Input id="lastName" autoComplete="family-name" aria-invalid={!!errors.lastName} {...register("lastName")} />
-          {errors.lastName && <p className="mt-1.5 text-xs text-error">{errors.lastName.message}</p>}
+          <Input
+            id="lastName"
+            autoComplete="family-name"
+            aria-invalid={!!errors.lastName}
+            {...register("lastName")}
+          />
+          {errors.lastName && (
+            <p className="mt-1.5 text-xs text-error">
+              {errors.lastName.message}
+            </p>
+          )}
         </div>
       </div>
 
       <div>
         <Label htmlFor="displayName">Display name</Label>
-        <Input id="displayName" autoComplete="nickname" aria-invalid={!!errors.displayName} {...register("displayName")} />
-        {errors.displayName && <p className="mt-1.5 text-xs text-error">{errors.displayName.message}</p>}
+        <Input
+          id="displayName"
+          autoComplete="nickname"
+          aria-invalid={!!errors.displayName}
+          {...register("displayName")}
+        />
+        {errors.displayName && (
+          <p className="mt-1.5 text-xs text-error">
+            {errors.displayName.message}
+          </p>
+        )}
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <Label htmlFor="email">Email address</Label>
-          <Input id="email" type="email" autoComplete="email" aria-invalid={!!errors.email} {...register("email")} />
-          {errors.email && <p className="mt-1.5 text-xs text-error">{errors.email.message}</p>}
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            aria-invalid={!!errors.email}
+            {...register("email")}
+          />
+          {errors.email && (
+            <p className="mt-1.5 text-xs text-error">{errors.email.message}</p>
+          )}
         </div>
         <div>
           <Label htmlFor="phone">Phone number</Label>
-          <Input id="phone" type="tel" autoComplete="tel" aria-invalid={!!errors.phone} {...register("phone")} />
-          {errors.phone && <p className="mt-1.5 text-xs text-error">{errors.phone.message}</p>}
+          <Input
+            id="phone"
+            type="tel"
+            autoComplete="tel"
+            aria-invalid={!!errors.phone}
+            {...register("phone")}
+          />
+          {errors.phone && (
+            <p className="mt-1.5 text-xs text-error">{errors.phone.message}</p>
+          )}
         </div>
       </div>
 
@@ -113,17 +182,27 @@ export function RegisterForm() {
           <Select id="country" {...register("country")}>
             <option value="">Select</option>
             {COUNTRIES.map((c) => (
-              <option key={c} value={c}>{c}</option>
+              <option key={c} value={c}>
+                {c}
+              </option>
             ))}
           </Select>
         </div>
         <div>
           <Label htmlFor="state">State</Label>
-          <Input id="state" autoComplete="address-level1" {...register("state")} />
+          <Input
+            id="state"
+            autoComplete="address-level1"
+            {...register("state")}
+          />
         </div>
         <div>
           <Label htmlFor="city">City</Label>
-          <Input id="city" autoComplete="address-level2" {...register("city")} />
+          <Input
+            id="city"
+            autoComplete="address-level2"
+            {...register("city")}
+          />
         </div>
       </div>
 
@@ -133,7 +212,9 @@ export function RegisterForm() {
           <Select id="timezone" {...register("timezone")}>
             <option value="">Select</option>
             {TIMEZONES.map((t) => (
-              <option key={t} value={t}>{t}</option>
+              <option key={t} value={t}>
+                {t}
+              </option>
             ))}
           </Select>
         </div>
@@ -142,7 +223,9 @@ export function RegisterForm() {
           <Select id="preferredLanguage" {...register("preferredLanguage")}>
             <option value="">Select</option>
             {LANGUAGES.map((l) => (
-              <option key={l} value={l}>{l}</option>
+              <option key={l} value={l}>
+                {l}
+              </option>
             ))}
           </Select>
         </div>
@@ -153,7 +236,10 @@ export function RegisterForm() {
         disabled={mutation.isPending}
         whileHover={mutation.isPending ? undefined : { scale: 1.01 }}
         whileTap={mutation.isPending ? undefined : { scale: 0.98 }}
-        className={cn(buttonVariants({ variant: "accent", size: "lg" }), "w-full")}
+        className={cn(
+          buttonVariants({ variant: "accent", size: "lg" }),
+          "w-full",
+        )}
       >
         {mutation.isPending ? (
           <>
@@ -167,7 +253,10 @@ export function RegisterForm() {
 
       <p className="text-center text-xs text-text-secondary">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-primary hover:underline">
+        <Link
+          href="/login"
+          className="font-medium text-primary hover:underline"
+        >
           Log in
         </Link>
       </p>

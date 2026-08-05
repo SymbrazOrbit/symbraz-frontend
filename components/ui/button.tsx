@@ -2,65 +2,38 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-/**
- * Button
- *
- * Brand rule from FRD 18a: navy carries structure, orange is reserved for
- * action/attention. So "primary" here is navy (default structural button),
- * and "accent" (orange) is reserved for the one action per screen that
- * genuinely wants a CTA — don't reach for it by default.
- */
-const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50",
+export const buttonVariants = cva(
+  "inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-40",
   {
     variants: {
       variant: {
-        primary: "bg-primary text-text-on-navy hover:bg-primary-dark",
-        accent: "bg-accent text-text-on-orange hover:bg-accent-dark",
-        secondary:
-          "bg-transparent text-primary-light border border-border hover:bg-surface-card",
-        ghost: "bg-transparent text-text-primary hover:bg-surface-card",
-        destructive: "bg-error text-white hover:opacity-90",
+        primary: "bg-primary text-white hover:bg-primary-dark",
+        accent: "bg-accent text-white hover:bg-accent-dark",
+        outline:
+          "border border-primary text-primary bg-transparent hover:bg-primary/5",
+        ghost: "text-primary hover:bg-primary/5",
       },
       size: {
-        sm: "h-8 px-3",
-        md: "h-10 px-4",
-        lg: "h-12 px-6 text-base",
-        icon: "h-10 w-10",
+        default: "h-11 px-6",
+        sm: "h-9 px-4 text-sm",
+        lg: "h-12 px-8 text-base",
       },
     },
-    defaultVariants: {
-      variant: "primary",
-      size: "md",
-    },
+    defaultVariants: { variant: "primary", size: "default" },
   }
 );
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
-  loading?: boolean;
-}
+    VariantProps<typeof buttonVariants> {}
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, loading, disabled, children, ...props }, ref) => {
-    return (
-      <button
-        ref={ref}
-        className={cn(buttonVariants({ variant, size }), className)}
-        disabled={disabled || loading}
-        aria-busy={loading}
-        {...props}
-      >
-        {loading && (
-          <span
-            className="h-3.5 w-3.5 rounded-full border-2 border-current border-t-transparent animate-orbit-spin"
-            aria-hidden="true"
-          />
-        )}
-        {children}
-      </button>
-    );
-  }
+  ({ className, variant, size, ...props }, ref) => (
+    <button
+      ref={ref}
+      className={cn(buttonVariants({ variant, size, className }))}
+      {...props}
+    />
+  )
 );
 Button.displayName = "Button";

@@ -1,12 +1,5 @@
 @import "tailwindcss";
 
-/*
-  Symbraz Orbit tokens — copied verbatim from FRD Ch.18a.
-  :root = light mode. .dark = dark mode overrides (not a simple invert;
-  navy is brightened and orange re-tuned so both stay legible on dark
-  surfaces, per the FRD's explicit note).
-*/
-
 :root {
   /* Brand */
   --primary: #0b117a;
@@ -38,9 +31,6 @@
 .dark {
   --primary: #4a52d6;
 
-  /* FRD names this role "Primary Dark surface fill" (a panel/header tint,
-     not a hover state). We reuse it for --primary-dark since no
-     distinct dark-mode hover token was specified. */
   --primary-dark: #12173f;
   --primary-light: #8a90f0;
 
@@ -62,8 +52,6 @@
   --text-on-navy: #f2f3f7;
   --text-on-orange: #1f0d00;
 }
-
-/* Tailwind theme tokens */
 
 @theme {
   --color-primary: var(--primary);
@@ -103,8 +91,6 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Visible keyboard focus everywhere — accessibility floor per FRD's
-     WCAG 2.1 AA requirement (section 5). */
   :focus-visible {
     outline: 2px dashed var(--accent);
     outline-offset: 2px;

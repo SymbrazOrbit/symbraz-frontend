@@ -1,6 +1,5 @@
 import { axiosInstance } from "./axios";
 
-
 export async function createLearnerProfile(): Promise<void> {
   await axiosInstance.post("/learner-profiles/me");
 }

@@ -19,7 +19,6 @@ export function useOnboarding() {
 
   return useMutation({
     mutationFn: async (selectedRoles: Role[]) => {
-      // Map selected roles to their API calls
       const calls: Promise<void>[] = [];
 
       if (selectedRoles.includes("learner")) {

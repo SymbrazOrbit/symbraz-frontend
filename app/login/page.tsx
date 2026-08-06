@@ -11,7 +11,7 @@ export default function LoginPage() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className="w-full max-w-sm rounded-lg border border-border bg-surface-card p-6 shadow-lg sm:p-10"
+        className="w-full max-w-lg rounded-lg border border-border bg-surface-card p-6 shadow-lg sm:p-10"
       >
         <Link href="/" className="mb-8 flex items-center gap-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white">

@@ -16,49 +16,66 @@ export default function DashboardLayout({
   const router = useRouter();
   const role = params.role as string;
 
-  // Validate role is a valid role type
+  // Redirect to login if there's no access token
+  useAuthGuard();
+
+  // Validate URL role
   if (!isValidRole(role)) {
     return null;
   }
 
-  // Auth guard - only checks for access token presence
-  useAuthGuard();
-
-  // Fetch user data from /users/me (fresh data with current roles)
+  // Fetch latest user data
   const { data: user, isLoading, error } = useDashboardUser();
 
-  // Role validation against fresh /users/me data (not stale JWT)
+  // Validate the user's role after loading
   useEffect(() => {
-    if (!isLoading && user && !user.roles.includes(role)) {
-      router.push("/login");
-    }
-  }, [user, role, isLoading, router]);
+    if (isLoading) return;
 
+    if (!user) {
+      router.replace("/login");
+      return;
+    }
+
+    if (!user.roles.includes(role)) {
+      router.replace("/login");
+    }
+  }, [isLoading, user, role, router]);
+
+  // Loading state
   if (isLoading) {
     return (
       <div className="flex h-screen items-center justify-center bg-surface-bg">
         <div className="space-y-4 text-center">
-          <div className="h-12 w-12 animate-spin rounded-full border-4 border-border border-t-primary mx-auto" />
-          <p className="text-sm text-text-secondary">Loading dashboard...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (error || !user) {
-    return (
-      <div className="flex h-screen items-center justify-center bg-surface-bg">
-        <div className="space-y-4 text-center">
-          <p className="text-sm text-error">Failed to load dashboard</p>
-          <p className="text-xs text-text-secondary">
-            Please refresh the page or log in again
+          <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-border border-t-primary" />
+          <p className="text-sm text-text-secondary">
+            Loading dashboard...
           </p>
         </div>
       </div>
     );
   }
 
-  // User holds the required role (validated above in useEffect)
+  // Error state
+  if (error) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-surface-bg">
+        <div className="space-y-4 text-center">
+          <p className="text-sm text-error">
+            Failed to load dashboard
+          </p>
+          <p className="text-xs text-text-secondary">
+            Please refresh the page or log in again.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Prevent rendering while redirecting
+  if (!user || !user.roles.includes(role)) {
+    return null;
+  }
+
   return (
     <DashboardShell
       role={role}

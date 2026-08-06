@@ -1,5 +1,5 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
-import { getAccessToken, getRefreshToken, setTokens, clearTokens } from "@/lib/auth/token-storage";
+import { getAccessToken, getRefreshToken, setTokens, clearAuthState } from "@/lib/auth/token-storage";
 
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://symbraz-api.onrender.com";
@@ -40,7 +40,7 @@ async function performTokenRefresh(): Promise<string> {
     setTokens(newAccessToken, newRefreshToken);
     return newAccessToken;
   } catch (error) {
-    clearTokens();
+    clearAuthState();
     if (typeof window !== "undefined") {
       window.location.href = "/login";
     }
@@ -71,7 +71,7 @@ axiosInstance.interceptors.response.use(
       const retryCount = originalRequest["X-Retry-Count"] ?? 0;
 
       if (retryCount >= 1) {
-        clearTokens();
+        clearAuthState();
         if (typeof window !== "undefined") {
           window.location.href = "/login";
         }

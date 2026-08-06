@@ -1,3 +1,5 @@
+import { clearOnboarding } from "@/lib/onboarding-storage";
+
 const ACCESS_TOKEN_KEY = "symbraz_access_token";
 const REFRESH_TOKEN_KEY = "symbraz_refresh_token";
 
@@ -27,7 +29,14 @@ export function clearTokens() {
   localStorage.removeItem(REFRESH_TOKEN_KEY);
 }
 
-export function logout() {
+export function clearAuthState() {
+  if (!isBrowser()) return;
   clearTokens();
+  clearOnboarding();
+}
+
+export function logout() {
+  clearAuthState();
   if (isBrowser()) window.location.href = "/login";
 }
+

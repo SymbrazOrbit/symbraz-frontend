@@ -1,6 +1,7 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { useAuthGuard } from "@/hooks/useAuthGuard";
 import { useDashboardUser } from "@/hooks/useDashboardUser";
 import { DashboardShell } from "@/components/dashboard/shell";
@@ -12,18 +13,26 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const params = useParams();
+  const router = useRouter();
   const role = params.role as string;
 
-  // Validate role
+  // Validate role is a valid role type
   if (!isValidRole(role)) {
-    return null; // or redirect, handled by next middleware
+    return null;
   }
 
-  // Auth guard - check access token and role membership
-  useAuthGuard({ requiredRole: role });
+  // Auth guard - only checks for access token presence
+  useAuthGuard();
 
-  // Fetch user data
+  // Fetch user data from /users/me (fresh data with current roles)
   const { data: user, isLoading, error } = useDashboardUser();
+
+  // Role validation against fresh /users/me data (not stale JWT)
+  useEffect(() => {
+    if (!isLoading && user && !user.roles.includes(role)) {
+      router.push("/login");
+    }
+  }, [user, role, isLoading, router]);
 
   if (isLoading) {
     return (
@@ -49,19 +58,7 @@ export default function DashboardLayout({
     );
   }
 
-  // Check user holds the required role
-  if (!user.roles.includes(role)) {
-    return (
-      <div className="flex h-screen items-center justify-center bg-surface-bg">
-        <div className="space-y-4 text-center">
-          <p className="text-sm text-error">
-            You do not have access to this role
-          </p>
-        </div>
-      </div>
-    );
-  }
-
+  // User holds the required role (validated above in useEffect)
   return (
     <DashboardShell
       role={role}

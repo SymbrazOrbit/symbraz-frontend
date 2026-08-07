@@ -11,7 +11,7 @@ import {
   Wallet,
 } from "lucide-react";
 
-type Role = "learner" | "tutor" | "employer";
+export type Role = "learner" | "tutor" | "employer";
 
 type NavItem = {
   label: string;

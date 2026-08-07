@@ -14,9 +14,28 @@ export default function LoginPage() {
         className="w-full max-w-lg rounded-lg border border-border bg-surface-card p-6 shadow-lg sm:p-10"
       >
         <Link href="/" className="mb-8 flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white">
-            C
-          </span>
+          <svg width="26" height="26" viewBox="0 0 60 60" aria-hidden="true">
+            <circle
+              cx="28"
+              cy="28"
+              r="14"
+              fill="none"
+              stroke="#0B117A"
+              strokeWidth="6"
+            />
+            <ellipse
+              cx="28"
+              cy="28"
+              rx="21"
+              ry="8"
+              fill="none"
+              stroke="#F76206"
+              strokeWidth="1.2"
+              strokeDasharray="2 2"
+              transform="rotate(-20 28 28)"
+            />
+            <circle cx="43" cy="21" r="2.4" fill="#F76206" />
+          </svg>
           <span className="text-xs font-semibold tracking-wide text-primary">
             SYMBRAZ<span className="text-accent"> ORBIT</span>
           </span>

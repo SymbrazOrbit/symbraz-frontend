@@ -12,6 +12,8 @@ import {
   getDashboardRoute,
 } from "@/lib/onboarding-storage";
 
+import { setTokens } from "@/lib/auth/token-storage";
+
 type Role = "learner" | "tutor" | "employer";
 
 export function useOnboarding() {
@@ -19,20 +21,26 @@ export function useOnboarding() {
 
   return useMutation({
     mutationFn: async (selectedRoles: Role[]) => {
-      // Map selected roles to their API calls
-      const calls: Promise<void>[] = [];
+      let latestTokens: {
+        accessToken: string;
+        refreshToken: string;
+      } | null = null;
 
       if (selectedRoles.includes("learner")) {
-        calls.push(createLearnerProfile());
-      }
-      if (selectedRoles.includes("tutor")) {
-        calls.push(createTutorProfile());
-      }
-      if (selectedRoles.includes("employer")) {
-        calls.push(createEmployerProfile());
+        latestTokens = await createLearnerProfile();
       }
 
-      await Promise.all(calls);
+      if (selectedRoles.includes("tutor")) {
+        latestTokens = await createTutorProfile();
+      }
+
+      if (selectedRoles.includes("employer")) {
+        latestTokens = await createEmployerProfile();
+      }
+
+      if (latestTokens) {
+        setTokens(latestTokens.accessToken, latestTokens.refreshToken);
+      }
 
       return selectedRoles;
     },

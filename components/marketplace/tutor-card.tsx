@@ -21,10 +21,10 @@ export function TutorCard({ tutor, delay = 0 }: TutorCardProps) {
       className="group"
     >
       <Link href={`/learner/tutors/${tutor.id}`}>
-        <div className="h-full rounded-lg border border-border bg-surface-card p-5 transition-all hover:border-primary/40 hover:shadow-lg">
+        <div className="h-full rounded-lg border border-border bg-surface-card bg-green-300 p-5 transition-all hover:border-primary/40 hover:shadow-lg">
           {/* Header with Avatar and Status */}
-          <div className="mb-4 flex items-start justify-between">
-            <div className="flex items-start gap-3 flex-1">
+          <div className="mb-4 flex items-start justify-between gap-2">
+            <div className="flex items-start gap-3 flex-1 min-w-0">
               <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-primary/10">
                 {tutor.photoUrl ? (
                   <img
@@ -39,7 +39,7 @@ export function TutorCard({ tutor, delay = 0 }: TutorCardProps) {
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="font-semibold text-text-primary bg-green-100 w-fit truncate">
+                <p className="font-semibold text-text-primary truncate">
                   {tutor.displayName}
                 </p>
                 <p className="text-xs text-text-secondary truncate">
@@ -48,7 +48,7 @@ export function TutorCard({ tutor, delay = 0 }: TutorCardProps) {
               </div>
             </div>
             {tutor.verificationStatus === "verified" && (
-              <CheckCircle className="h-5 w-5 text-success shrink-0" />
+              <CheckCircle className="h-5 w-5 text-success shrink-0 ml-2" />
             )}
           </div>
 

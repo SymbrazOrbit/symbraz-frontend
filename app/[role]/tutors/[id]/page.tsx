@@ -350,7 +350,7 @@ export default function TutorDetailPage() {
         </Link>
       </div>
 
-      <div className="max-w-4xl space-y-8">
+      <div className="max-w-4xl space-y-8 mx-auto">
         <TutorHero tutor={tutor} />
 
         <div className="grid gap-8 lg:grid-cols-3">

@@ -8,20 +8,24 @@ interface StatCardProps {
   label: string;
   value: string | number;
   subtext?: string;
+  subtitle?: string;
   icon?: ReactNode;
   trend?: "up" | "down" | "neutral";
   trendValue?: string;
   delay?: number;
+  color: string
 }
 
 export function StatCard({
   label,
   value,
   subtext,
+  subtitle,
   icon,
   trend,
   trendValue,
   delay = 0,
+  color,
 }: StatCardProps) {
   return (
     <motion.div
@@ -34,6 +38,9 @@ export function StatCard({
         <div className="space-y-3 flex-1">
           <p className="text-sm font-medium text-text-secondary">{label}</p>
           <p className="text-2xl font-bold text-text-primary">{value}</p>
+          {subtitle && (
+            <p className="text-lg font-semibold text-text-primary">{subtitle}</p>
+          )}
           {(subtext || trendValue) && (
             <div className="flex items-center gap-2">
               {subtext && (

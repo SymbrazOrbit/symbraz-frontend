@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { DollarSign, Check } from "lucide-react";
 import type { TutorDetailProfile } from "@/types/tutor";
@@ -7,6 +8,8 @@ import type { TutorDetailProfile } from "@/types/tutor";
 interface TutorPricingProps {
   tutor: TutorDetailProfile;
   delay?: number;
+  tutorId?: string;
+  role?: string;
 }
 
 // TODO: Replace with real pricing packages from API
@@ -44,7 +47,7 @@ const PRICING_PACKAGES = [
   },
 ];
 
-export function TutorPricing({ tutor, delay = 0.2 }: TutorPricingProps) {
+export function TutorPricing({ tutor, delay = 0.2, tutorId = "", role = "learner" }: TutorPricingProps) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
@@ -81,6 +84,20 @@ export function TutorPricing({ tutor, delay = 0.2 }: TutorPricingProps) {
           </span>
         </p>
       </div>
+
+      {/* Book a Session Button */}
+      <motion.div
+        initial={{ opacity: 0, y: 4 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: delay + 0.1 }}
+      >
+        <Link
+          href={`/${role}/booking/${tutorId}`}
+          className="block w-full rounded-md bg-primary px-4 py-3 text-center font-medium text-white hover:bg-primary/90 transition-colors"
+        >
+          Book a Session
+        </Link>
+      </motion.div>
 
       {/* Pricing Packages */}
       <div>

@@ -85,20 +85,6 @@ export default function TutorDetailPage() {
           <SimilarTutors tutors={similarTutors} />
         </motion.div>
       </div>
-
-      {/* <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.1 }}
-        className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-surface-card p-4 shadow-lg md:hidden"
-      >
-        <Link
-          href={`/${role}/booking/${tutorId}`}
-          className="block w-full rounded-md bg-primary px-4 py-3 text-center font-medium text-white hover:bg-primary/90 transition-colors"
-        >
-          Book a Session
-        </Link>
-      </motion.div> */}
     </div>
   );
 }

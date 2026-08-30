@@ -36,7 +36,7 @@ export function WelcomeSection({ userName, role }: WelcomeSectionProps) {
       case "employer":
         return "Looking for top talent today?";
       default:
-        return "Welcome back to Symbraz Orbit.";
+        return "Welcome back to Orbit.";
     }
   };
 

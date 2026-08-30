@@ -52,11 +52,6 @@ export function DashboardShell({
           onClose={() => setSidebarOpen(false)}
         />
         )}
-        {/* <Sidebar
-          role={role}
-          isOpen={sidebarOpen}
-          onClose={() => setSidebarOpen(false)}
-        /> */}
 
         {/* Main Content */}
         <main className="flex-1 overflow-y-auto">

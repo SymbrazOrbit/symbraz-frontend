@@ -40,6 +40,7 @@ export function getTestCardData(
     cardCVV: card.cvv,
     cardholderName: "Test Cardholder",
     billingZip: "12345",
+    cardConfirmed: true,  // ✅ ADDED THIS
   };
 }
 
@@ -48,10 +49,10 @@ export function getTestCardData(
  */
 export function getTestBankData(): PaymentFormData {
   return {
-    bankConfirmed: true,
     accountNumber: TEST_BANK_ACCOUNT.accountNumber,
     routingNumber: TEST_BANK_ACCOUNT.routingNumber,
     accountHolder: TEST_BANK_ACCOUNT.accountHolder,
+    bankConfirmed: true,  // ✅ ALREADY HAS THIS
   };
 }
 
@@ -65,7 +66,7 @@ export function getTestCryptoData(
   return {
     cryptoType,
     walletAddress: TEST_CRYPTO_ADDRESSES[cryptoType],
-    confirmCryptoWarning: true,
+    confirmCryptoWarning: true,  // ✅ ALREADY HAS THIS
   };
 }
 
@@ -80,5 +81,6 @@ export function getTestMobileData(
   return {
     mobileProvider: country === "NG" ? "MTN" : country === "GH" ? "MTN" : "Safaricom",
     mobilePhone: number,
+    mobileConfirmed: true,  // ✅ ADDED THIS
   };
 }

@@ -31,8 +31,7 @@ export default function CheckoutPage() {
 
   const [booking, setBooking] = useState<BookingDetails | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [confirmationState, setConfirmationState] = useState<
-    "idle" | "loading" | "success" | "error"
+  const [confirmationState, setConfirmationState] = useState<"idle" | "loading" | "success" | "error"
   >("idle");
   const [paymentError, setPaymentError] = useState<string | null>(null);
 
@@ -190,9 +189,9 @@ export default function CheckoutPage() {
         </motion.p>
 
         {/* Main Layout */}
-        <div className="grid gap-8 lg:grid-cols-3">
+        <div className="grid gap-8 md:grid-cols-3">
           {/* Form Column */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="md:col-span-2 space-y-6">
             {/* Payment Method Selection */}
             <PaymentMethodSelector
               selectedMethod={checkoutForm.state.paymentMethod}
@@ -284,53 +283,53 @@ export default function CheckoutPage() {
             <PaymentSecurity />
           </div>
 
-          {/* Summary Column */}
-          <div className="lg:col-span-1 space-y-6">
+          {/* Summary Column - Sticky */}
+          <div className="md:col-span-1 space-y-6 md:sticky md:top-8 md:h-fit">
             <OrderSummary booking={booking} />
-
-            {/* Action Buttons */}
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="space-y-3 rounded-lg border border-border bg-surface-card p-6"
-            >
-              <motion.button
-                whileHover={{ scale: checkoutForm.isFormValid() ? 1.02 : 1 }}
-                whileTap={{ scale: checkoutForm.isFormValid() ? 0.98 : 1 }}
-                onClick={handleCompletePayment}
-                disabled={!checkoutForm.isFormValid()}
-                className={`
-                  w-full py-3 px-4 rounded-lg font-medium transition-all flex items-center justify-center gap-2
-                  ${
-                    checkoutForm.isFormValid()
-                      ? "bg-primary text-white hover:bg-primary/90 cursor-pointer"
-                      : "bg-text-secondary/10 text-text-secondary/50 cursor-not-allowed"
-                  }
-                `}
-              >
-                Confirm & Book · ${booking.totalCost.toFixed(2)}
-              </motion.button>
-
-              <Link
-                href={`/learner/booking/${booking.tutorId}`}
-                className="block text-center rounded-lg px-4 py-3 font-medium text-text-primary border border-border hover:bg-surface-bg transition-colors"
-              >
-                Back to Booking
-              </Link>
-
-              {!checkoutForm.isFormValid() && (
-                <motion.p
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="text-xs text-center text-text-secondary pt-2"
-                >
-                  Click "Quick Test: Auto-Fill Sample Data" above or confirm your {checkoutForm.state.paymentMethod} details to continue
-                </motion.p>
-              )}
-            </motion.div>
           </div>
         </div>
+
+        {/* Action Buttons - Sticky at bottom (outside grid) */}
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          className="space-y-3 rounded-lg border border-border bg-surface-card p-6 sticky bottom-4 z-40 mt-6"
+        >
+          <motion.button
+            whileHover={{ scale: checkoutForm.isFormValid() ? 1.02 : 1 }}
+            whileTap={{ scale: checkoutForm.isFormValid() ? 0.98 : 1 }}
+            onClick={handleCompletePayment}
+            disabled={!checkoutForm.isFormValid()}
+            className={`
+              w-full py-3 px-4 rounded-lg font-medium transition-all flex items-center justify-center gap-2
+              ${
+                checkoutForm.isFormValid()
+                  ? "bg-primary text-white hover:bg-primary/90 cursor-pointer"
+                  : "bg-text-secondary/10 text-text-secondary/50 cursor-not-allowed"
+              }
+            `}
+          >
+            Confirm & Book · ${booking.totalCost.toFixed(2)}
+          </motion.button>
+
+          <Link
+            href={`/learner/booking/${booking.tutorId}`}
+            className="block text-center rounded-lg px-4 py-3 font-medium text-text-primary border border-border hover:bg-surface-bg transition-colors"
+          >
+            Back to Booking
+          </Link>
+
+          {!checkoutForm.isFormValid() && (
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="text-xs text-center text-text-secondary pt-2"
+            >
+              Click &quot;Quick Test: Auto-Fill Sample Data&quot; above or confirm your {checkoutForm.state.paymentMethod} details to continue
+            </motion.p>
+          )}
+        </motion.div>
       </div>
     </div>
   );

@@ -100,7 +100,7 @@ export function PaymentFormBank({
             I understand bank transfers take 2-3 business days
           </Label>
           <p className="text-xs text-text-secondary mt-1">
-            I've read and accept the transfer processing timeline
+            I&apos;ve read and accept the transfer processing timeline
           </p>
         </div>
       </motion.div>

@@ -12,7 +12,7 @@ const futureDate2 = new Date(today);
 futureDate2.setDate(futureDate2.getDate() + 14);
 
 const futureDate3 = new Date(today);
-futureDate3.setDate(futureDate3.getDate() + 21);  http://localhost:3000/learner/checkout/1-2026-09-10-13-30
+futureDate3.setDate(futureDate3.getDate() + 21);
 
 const pastDate1 = new Date(today);
 pastDate1.setDate(pastDate1.getDate() - 7);

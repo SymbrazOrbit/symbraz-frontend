@@ -64,7 +64,7 @@ export function PaymentSecurity() {
               Money-Back Guarantee
             </p>
             <p className="text-xs text-text-secondary">
-              Full refund if the tutor doesn't deliver
+              Full refund if the tutor doesn&apos;t deliver
             </p>
           </div>
         </motion.div>

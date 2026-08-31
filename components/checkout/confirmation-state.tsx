@@ -44,7 +44,7 @@ export function ConfirmationState({
               Processing Payment
             </h3>
             <p className="text-sm text-text-secondary mt-2">
-              Please don't close this window while we process your payment
+              Please don&apos;t close this window while we process your payment
             </p>
           </div>
 

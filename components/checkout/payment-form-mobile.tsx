@@ -51,7 +51,7 @@ export function PaymentFormMobile({
               How Mobile Money Works
             </p>
             <p className="text-xs text-text-secondary mt-2">
-              After confirming, a prompt will appear on your phone asking you to authorize the payment. You'll verify the amount and approve the transaction using your mobile money app.
+              After confirming, a prompt will appear on your phone asking you to authorize the payment. You&apos;ll verify the amount and approve the transaction using your mobile money app.
             </p>
           </div>
         </div>
@@ -105,7 +105,7 @@ export function PaymentFormMobile({
             What Happens Next
           </p>
           <ol className="space-y-1 text-xs text-text-secondary">
-            <li>1. You click "Complete Payment"</li>
+            <li>1. You click &quot;Complete Payment&quot;</li>
             <li>2. A prompt appears on your phone</li>
             <li>3. Authorize the transaction in your {formData.mobileProvider} app</li>
             <li>4. Payment is confirmed instantly</li>
@@ -148,7 +148,7 @@ export function PaymentFormMobile({
             htmlFor="mobile-confirm"
             className="text-sm text-text-primary cursor-pointer flex-1"
           >
-            I'm ready to authorize this payment in my {formData.mobileProvider} app
+            I&apos;m ready to authorize this payment in my {formData.mobileProvider} app
           </Label>
         </motion.div>
       )}

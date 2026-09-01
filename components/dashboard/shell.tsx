@@ -45,7 +45,7 @@ export function DashboardShell({
 
       <div className="flex flex-1 overflow-hidden">
         {/* Sidebar */}
-        {showSidebar && (  // ✅ Only renders when true
+        {showSidebar && (  // Only renders when true
           <Sidebar
           role={role}
           isOpen={sidebarOpen}

@@ -1,10 +1,18 @@
-import type { PaymentFormData, PaymentResponse, BookingDetails } from "@/types/payment";
+import type {
+  PaymentFormData,
+  PaymentResponse,
+  BookingDetails,
+  PaymentMethod,
+} from "@/types/payment";
 import { MOCK_TUTORS } from "@/lib/mock-data/tutors";
 
 // Luhn algorithm for card validation
 export function validateCardNumber(cardNumber: string): boolean {
   const digits = cardNumber.replace(/\D/g, "");
-  if (digits.length < 13 || digits.length > 19) return false;
+
+  if (digits.length < 13 || digits.length > 19) {
+    return false;
+  }
 
   let sum = 0;
   let isEven = false;
@@ -14,6 +22,7 @@ export function validateCardNumber(cardNumber: string): boolean {
 
     if (isEven) {
       digit *= 2;
+
       if (digit > 9) {
         digit -= 9;
       }
@@ -30,15 +39,28 @@ export function validateCardNumber(cardNumber: string): boolean {
 export function validateCardExpiry(expiry: string): boolean {
   const [month, year] = expiry.split("/");
   const now = new Date();
+
   const currentYear = now.getFullYear() % 100;
   const currentMonth = now.getMonth() + 1;
 
   const expiryMonth = parseInt(month, 10);
   const expiryYear = parseInt(year, 10);
 
-  if (expiryMonth < 1 || expiryMonth > 12) return false;
-  if (expiryYear < currentYear) return false;
-  if (expiryYear === currentYear && expiryMonth < currentMonth) return false;
+  if (Number.isNaN(expiryMonth) || Number.isNaN(expiryYear)) {
+    return false;
+  }
+
+  if (expiryMonth < 1 || expiryMonth > 12) {
+    return false;
+  }
+
+  if (expiryYear < currentYear) {
+    return false;
+  }
+
+  if (expiryYear === currentYear && expiryMonth < currentMonth) {
+    return false;
+  }
 
   return true;
 }
@@ -60,10 +82,21 @@ export function formatCardNumber(cardNumber: string): string {
 export function getCardType(cardNumber: string): string {
   const number = cardNumber.replace(/\D/g, "");
 
-  if (/^4/.test(number)) return "Visa";
-  if (/^5[1-5]/.test(number)) return "Mastercard";
-  if (/^3[47]/.test(number)) return "Amex";
-  if (/^6(?:011|5)/.test(number)) return "Discover";
+  if (/^4/.test(number)) {
+    return "Visa";
+  }
+
+  if (/^5[1-5]/.test(number)) {
+    return "Mastercard";
+  }
+
+  if (/^3[47]/.test(number)) {
+    return "Amex";
+  }
+
+  if (/^6(?:011|5)/.test(number)) {
+    return "Discover";
+  }
 
   return "Unknown";
 }
@@ -75,6 +108,7 @@ export function parseBookingId(bookingId: string): {
   time: string;
 } {
   const parts = bookingId.split("-");
+
   if (parts.length < 3) {
     throw new Error("Invalid booking ID format");
   }
@@ -83,11 +117,17 @@ export function parseBookingId(bookingId: string): {
   const date = `${parts[1]}-${parts[2]}-${parts[3]}`;
   const time = `${parts[4]}:${parts[5]}`;
 
-  return { tutorId, date, time };
+  return {
+    tutorId,
+    date,
+    time,
+  };
 }
 
 // Mock: Get booking details from booking ID
-export function getMockBookingDetails(bookingId: string): BookingDetails {
+export function getMockBookingDetails(
+  bookingId: string
+): BookingDetails {
   try {
     const { tutorId, date, time } = parseBookingId(bookingId);
     const tutor = MOCK_TUTORS[tutorId];
@@ -98,7 +138,9 @@ export function getMockBookingDetails(bookingId: string): BookingDetails {
 
     // Assume booking is for 60 minutes (default)
     const duration = 60;
-    const totalCost = Math.round((tutor.hourlyRate / 60) * duration * 100) / 100;
+
+    const totalCost =
+      Math.round((tutor.hourlyRate / 60) * duration * 100) / 100;
 
     return {
       bookingId,
@@ -111,9 +153,11 @@ export function getMockBookingDetails(bookingId: string): BookingDetails {
       hourlyRate: tutor.hourlyRate,
       totalCost,
       createdAt: new Date().toISOString(),
-      expiresAt: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(), // 2 hours
+      expiresAt: new Date(
+        Date.now() + 2 * 60 * 60 * 1000
+      ).toISOString(),
     };
-  } catch (error) {
+  } catch {
     throw new Error("Invalid booking ID");
   }
 }
@@ -121,7 +165,8 @@ export function getMockBookingDetails(bookingId: string): BookingDetails {
 // Mock: Process payment with escrow
 export async function processPaymentWithEscrow(
   bookingDetails: BookingDetails,
-  formData: PaymentFormData
+  formData: PaymentFormData,
+  paymentMethod: PaymentMethod = "card"
 ): Promise<PaymentResponse> {
   return new Promise((resolve) => {
     // Simulate network delay (2-3 seconds)
@@ -132,9 +177,12 @@ export async function processPaymentWithEscrow(
       // 4242 4242 4242 4242 - always succeeds
       // 4000 0000 0000 0002 - always fails
       const testFailCard = "4000000000000002";
-      const cardNumber = formData.cardNumber?.replace(/\s/g, "") || "";
 
-      const isSuccess = cardNumber !== testFailCard && Math.random() > 0.1; // 90% success rate
+      const cardNumber =
+        formData.cardNumber?.replace(/\s/g, "") || "";
+
+      const isSuccess =
+        cardNumber !== testFailCard && Math.random() > 0.1;
 
       if (!isSuccess) {
         resolve({
@@ -144,15 +192,17 @@ export async function processPaymentWithEscrow(
             paymentId: `pay_${Date.now()}`,
             bookingId: bookingDetails.bookingId,
             amount: bookingDetails.totalCost,
-            paymentMethod: formData.paymentMethod,
+            paymentMethod,
             status: "failed",
             escrowStatus: "refunded",
-            message: "Payment declined. Please try again or use a different payment method.",
+            message:
+              "Payment declined. Please try again or use a different payment method.",
           },
           meta: {
             timestamp: new Date().toISOString(),
           },
         });
+
         return;
       }
 
@@ -163,10 +213,12 @@ export async function processPaymentWithEscrow(
           paymentId: `pay_${Date.now()}`,
           bookingId: bookingDetails.bookingId,
           amount: bookingDetails.totalCost,
-          paymentMethod: formData.paymentMethod,
+          paymentMethod,
           status: "success",
           escrowStatus: "pending_release",
-          message: `Payment of $${bookingDetails.totalCost.toFixed(2)} held securely in escrow. Session confirmation from the tutor will release the payment.`,
+          message: `Payment of $${bookingDetails.totalCost.toFixed(
+            2
+          )} held securely in escrow. Session confirmation from the tutor will release the payment.`,
         },
         meta: {
           timestamp: new Date().toISOString(),
@@ -177,7 +229,9 @@ export async function processPaymentWithEscrow(
 }
 
 // Get mobile money providers by country
-export function getMobileMoneyProviders(country: string): string[] {
+export function getMobileMoneyProviders(
+  country: string
+): string[] {
   const providers: Record<string, string[]> = {
     NG: ["MTN", "Airtel", "9Mobile", "Glo"],
     GH: ["MTN", "Vodafone", "AirtelTigo"],
@@ -185,8 +239,9 @@ export function getMobileMoneyProviders(country: string): string[] {
     TZ: ["Vodacom", "Airtel", "Tigo"],
     UG: ["MTN", "Airtel"],
     RW: ["MTN", "Airtel"],
-    // Add more as needed
   };
 
   return providers[country] || [];
 }
+
+

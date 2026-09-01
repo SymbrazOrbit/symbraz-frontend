@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Menu, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
@@ -8,11 +8,10 @@ import { SearchBar } from "@/components/marketplace/search-bar";
 import { FilterSidebar } from "@/components/marketplace/filter-sidebar";
 import { SortDropdown } from "@/components/marketplace/sort-dropdown";
 import { TutorCard } from "@/components/marketplace/tutor-card";
-import { useTutorSearch } from "@/hooks/useTutorSearch";
 import { getMockSearchTutorsResponse } from "@/lib/mock-data/tutors";
 import type { MarketplaceSearchParams } from "@/schemas/marketplace-search.schema";
 
-export default function LearnerSearchPage() {
+function LearnerSearchContent() {
   const searchParams = useSearchParams();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [params, setParams] = useState<MarketplaceSearchParams>({
@@ -41,6 +40,7 @@ export default function LearnerSearchPage() {
         tutor.displayName.toLowerCase().includes(query) ||
         tutor.headline.toLowerCase().includes(query) ||
         tutor.subjects.some((s) => s.toLowerCase().includes(query));
+
       if (!matchesQuery) return false;
     }
 
@@ -52,28 +52,38 @@ export default function LearnerSearchPage() {
       params.experienceLevel &&
       params.experienceLevel === "beginner" &&
       tutor.experienceYears > 3
-    )
+    ) {
       return false;
+    }
+
     if (
       params.experienceLevel &&
       params.experienceLevel === "intermediate" &&
       (tutor.experienceYears < 3 || tutor.experienceYears > 7)
-    )
+    ) {
       return false;
+    }
+
     if (
       params.experienceLevel &&
       params.experienceLevel === "advanced" &&
       tutor.experienceYears < 7
-    )
+    ) {
       return false;
+    }
 
-    if (params.availability && tutor.availability !== params.availability)
+    if (
+      params.availability &&
+      tutor.availability !== params.availability
+    ) {
       return false;
+    }
 
     if (params.languages && params.languages.length > 0) {
       const hasLanguage = params.languages.some((lang) =>
         tutor.languages.includes(lang)
       );
+
       if (!hasLanguage) return false;
     }
 
@@ -81,6 +91,7 @@ export default function LearnerSearchPage() {
       const hasSubject = params.subjects.some((subject) =>
         tutor.subjects.includes(subject)
       );
+
       if (!hasSubject) return false;
     }
 
@@ -122,9 +133,10 @@ export default function LearnerSearchPage() {
               placeholder="Search tutors, subjects..."
             />
           </div>
+
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="lg:hidden rounded-md border border-border bg-surface-card p-2 hover:bg-surface-bg"
+            className="rounded-md border border-border bg-surface-card p-2 hover:bg-surface-bg lg:hidden"
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -134,6 +146,7 @@ export default function LearnerSearchPage() {
           <p className="text-sm text-text-secondary">
             Showing {sortedTutors.length} of {data.total} tutors
           </p>
+
           <SortDropdown
             value={params.sortBy}
             onChange={(sortBy) =>
@@ -156,7 +169,9 @@ export default function LearnerSearchPage() {
         >
           <FilterSidebar
             params={params}
-            onParamsChange={(newParams) => setParams({ ...params, ...newParams })}
+            onParamsChange={(newParams) =>
+              setParams({ ...params, ...newParams })
+            }
           />
         </motion.div>
 
@@ -176,6 +191,7 @@ export default function LearnerSearchPage() {
               <p className="mb-2 text-lg font-semibold text-text-primary">
                 No tutors found
               </p>
+
               <p className="text-text-secondary">
                 Try adjusting your search or filters to find more tutors
               </p>
@@ -209,6 +225,14 @@ export default function LearnerSearchPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LearnerSearchPage() {
+  return (
+    <Suspense fallback={null}>
+      <LearnerSearchContent />
+    </Suspense>
   );
 }
 

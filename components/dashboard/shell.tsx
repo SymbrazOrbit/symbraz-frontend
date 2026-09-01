@@ -12,13 +12,13 @@ interface DashboardShellProps {
   userPhotoUrl?: string;
   walletBalance?: string;
   availableRoles?: Role[];
-  showSidebar?: boolean; 
+  showSidebar?: boolean;
   children: React.ReactNode;
 }
 
 export function DashboardShell({
   showSidebar = true,
-  role,
+  role = "learner",
   userDisplayName = "User",
   userPhotoUrl,
   walletBalance = "0.00",
@@ -45,12 +45,12 @@ export function DashboardShell({
 
       <div className="flex flex-1 overflow-hidden">
         {/* Sidebar */}
-        {showSidebar && (  // Only renders when true
+        {showSidebar && (
           <Sidebar
-          role={role}
-          isOpen={sidebarOpen}
-          onClose={() => setSidebarOpen(false)}
-        />
+            role={role}
+            isOpen={sidebarOpen}
+            onClose={() => setSidebarOpen(false)}
+          />
         )}
 
         {/* Main Content */}

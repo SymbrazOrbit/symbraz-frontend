@@ -80,28 +80,35 @@ export function EmployerDashboard({ userName }: EmployerDashboardProps) {
           label="Open Positions"
           value={stats.openPositions}
           icon={<Briefcase className="h-5 w-5" />}
+          color="blue"
           delay={0}
         />
+
         <StatCard
           label="Applications"
           value={stats.applications}
           subtext="Waiting for review"
           icon={<FileText className="h-5 w-5" />}
+          color="purple"
           delay={0.05}
         />
+
         <StatCard
           label="Hired"
           value={stats.hired}
           trend="up"
           trendValue={`${stats.hiredThisMonth} this month`}
           icon={<Users className="h-5 w-5" />}
+          color="green"
           delay={0.1}
         />
+
         <StatCard
           label="Pending Interviews"
           value="2"
           subtext="This week"
           icon={<Clock className="h-5 w-5" />}
+          color="orange"
           delay={0.15}
         />
       </div>

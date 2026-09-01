@@ -2,42 +2,22 @@
 // Shaped to match: { success, statusCode, data: {...}, meta: { timestamp } }
 // TODO: Replace with real API calls to GET /tutors/search and GET /tutors/{id}
 
-export interface TutorData {
-  id: string;
-  userId: string;
-  displayName: string;
-  headline: string;
-  bio: string;
-  fullBio?: string;
-  photoUrl: string | null;
-  rating: number;
-  reviewCount: number;
-  hourlyRate: number;
-  experienceYears: number;
-  subjects: string[];
-  languages: string[];
-  certifications: string[];
-  availability: string;
-  country: string;
-  responseTime: string;
-  successRate: number;
-  studentsCount: number;
-  verificationStatus: string;
-  badges: string[];
-  deliveryMode: string[];
-  education?: string;
-  teachingStyle?: string;
-  successStories?: string[];
-  industriesServed?: string[];
-  maxStudentsPerSession?: number;
-  minSessionDuration?: number;
-}
+import type { TutorDetailProfile, TutorProfile } from "@/types/tutor";
+
+/**
+ * TutorData is kept as an alias for backwards compatibility with
+ * any existing files that import TutorData from this mock-data file.
+ *
+ * The actual structure now comes from the shared TutorDetailProfile type
+ * so the mock data and tutor detail components use the same contract.
+ */
+export type TutorData = TutorDetailProfile;
 
 export interface SearchTutorsResponse {
   success: boolean;
   statusCode: number;
   data: {
-    tutors: TutorData[];
+    tutors: TutorProfile[];
     meta: {
       total: number;
       page: number;
@@ -53,7 +33,7 @@ export interface SearchTutorsResponse {
 export interface GetTutorDetailResponse {
   success: boolean;
   statusCode: number;
-  data: TutorData;
+  data: TutorDetailProfile;
   meta: {
     timestamp: string;
   };
@@ -63,14 +43,14 @@ export interface SimilarTutorsResponse {
   success: boolean;
   statusCode: number;
   data: {
-    tutors: TutorData[];
+    tutors: TutorProfile[];
   };
   meta: {
     timestamp: string;
   };
 }
 
-const TUTORS_DATA: TutorData[] = [
+const TUTORS_DATA: TutorDetailProfile[] = [
   {
     id: "1",
     userId: "user1",
@@ -103,6 +83,7 @@ const TUTORS_DATA: TutorData[] = [
     maxStudentsPerSession: 1,
     minSessionDuration: 30,
   },
+
   {
     id: "2",
     userId: "user2",
@@ -135,6 +116,7 @@ const TUTORS_DATA: TutorData[] = [
     maxStudentsPerSession: 1,
     minSessionDuration: 45,
   },
+
   {
     id: "3",
     userId: "user3",
@@ -167,6 +149,7 @@ const TUTORS_DATA: TutorData[] = [
     maxStudentsPerSession: 1,
     minSessionDuration: 30,
   },
+
   {
     id: "4",
     userId: "user4",
@@ -199,6 +182,7 @@ const TUTORS_DATA: TutorData[] = [
     maxStudentsPerSession: 1,
     minSessionDuration: 45,
   },
+
   {
     id: "5",
     userId: "user5",
@@ -231,6 +215,7 @@ const TUTORS_DATA: TutorData[] = [
     maxStudentsPerSession: 1,
     minSessionDuration: 30,
   },
+
   {
     id: "6",
     userId: "user6",
@@ -255,10 +240,13 @@ const TUTORS_DATA: TutorData[] = [
     verificationStatus: "verified",
     badges: ["Expert"],
     deliveryMode: ["virtual", "hybrid"],
-    education: "Diploma in Piano Performance from Royal College of Music",
+    education:
+      "Diploma in Piano Performance from Royal College of Music",
     teachingStyle:
       "Structured approach combining classical technique with modern learning methods.",
-    successStories: ["10+ students accepted to prestigious music schools"],
+    successStories: [
+      "10+ students accepted to prestigious music schools",
+    ],
     industriesServed: ["Music Education", "Conservatory Prep"],
     maxStudentsPerSession: 1,
     minSessionDuration: 45,
@@ -298,7 +286,10 @@ export const getMockTutorDetailResponse = (
   tutorId: string
 ): GetTutorDetailResponse | null => {
   const tutor = TUTORS_DATA.find((t) => t.id === tutorId);
-  if (!tutor) return null;
+
+  if (!tutor) {
+    return null;
+  }
 
   return {
     success: true,
@@ -315,7 +306,9 @@ export const getMockSimilarTutorsResponse = (
   tutorId: string,
   limit = 3
 ): SimilarTutorsResponse => {
-  const similar = TUTORS_DATA.filter((t) => t.id !== tutorId).slice(0, limit);
+  const similar = TUTORS_DATA
+    .filter((t) => t.id !== tutorId)
+    .slice(0, limit);
 
   return {
     success: true,

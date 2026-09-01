@@ -31,8 +31,8 @@ export interface TutorSearchResponse {
 }
 
 export interface TutorDetailProfile extends TutorProfile {
-  fullBio: string;
-  education: string;
+  fullBio?: string;
+  education?: string;
   teachingStyle: string;
   successStories: string[];
   industriesServed: string[];

@@ -77,34 +77,41 @@ export function TutorDashboard({ userName }: TutorDashboardProps) {
       {/* Stats Grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          label="Active Students"
-          value={stats.activeStudents}
-          icon={<Users className="h-5 w-5" />}
-          delay={0}
-        />
-        <StatCard
-          label="Monthly Earnings"
-          value={`$${stats.monthlyEarnings}`}
-          trend="up"
-          trendValue="12% vs last month"
-          icon={<DollarSign className="h-5 w-5" />}
-          delay={0.05}
-        />
-        <StatCard
-          label="Your Rating"
-          value={stats.rating}
-          subtext={`From ${stats.studentCount} reviews`}
-          icon={<Star className="h-5 w-5" />}
-          delay={0.1}
-        />
-        <StatCard
-          label="Total Students"
-          value={stats.studentCount}
-          trend="up"
-          trendValue="4 new this month"
-          icon={<Users className="h-5 w-5" />}
-          delay={0.15}
-        />
+  label="Active Students"
+  value={stats.activeStudents}
+  icon={<Users className="h-5 w-5" />}
+  color="blue"
+  delay={0}
+/>
+
+<StatCard
+  label="Monthly Earnings"
+  value={`$${stats.monthlyEarnings}`}
+  trend="up"
+  trendValue="12% vs last month"
+  icon={<DollarSign className="h-5 w-5" />}
+  color="green"
+  delay={0.05}
+/>
+
+<StatCard
+  label="Your Rating"
+  value={stats.rating}
+  subtext={`From ${stats.studentCount} reviews`}
+  icon={<Star className="h-5 w-5" />}
+  color="yellow"
+  delay={0.1}
+/>
+
+<StatCard
+  label="Total Students"
+  value={stats.studentCount}
+  trend="up"
+  trendValue="4 new this month"
+  icon={<Users className="h-5 w-5" />}
+  color="purple"
+  delay={0.15}
+/>
       </div>
 
       {/* Quick Actions */}

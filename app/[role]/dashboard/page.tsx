@@ -1,52 +1,52 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { getRoleLabel, isValidRole } from "@/lib/dashboard-items";
+import { useDashboardUser } from "@/hooks/useDashboardUser";
+import { isValidRole } from "@/lib/dashboard-items";
+import { LearnerDashboard } from "@/components/dashboard/learner-dashboard";
+import { TutorDashboard } from "@/components/dashboard/tutor-dashboard";
+import { EmployerDashboard } from "@/components/dashboard/employer-dashboard";
 
 export default function DashboardHome() {
   const params = useParams();
   const role = params.role as string;
+  const { data: user, isLoading } = useDashboardUser();
 
   if (!isValidRole(role)) {
     return null;
   }
 
-  const roleLabel = getRoleLabel(role);
-
-  return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-text-primary">
-          Welcome back to {roleLabel} Dashboard
-        </h1>
-        <p className="mt-2 text-text-secondary">
-          Here is an overview of your {roleLabel} account
-        </p>
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-border border-t-primary" />
       </div>
+    );
+  }
 
-      {/* Placeholder Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[1, 2, 3, 4].map((i) => (
-          <div
-            key={i}
-            className="rounded-lg border border-border bg-surface-card p-6"
-          >
-            <div className="h-4 w-24 rounded bg-border" />
-            <div className="mt-3 h-8 w-16 rounded bg-border" />
-          </div>
-        ))}
+  if (!user) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <p className="text-text-secondary">Failed to load dashboard</p>
       </div>
+    );
+  }
 
-      {/* Placeholder Content Section */}
-      <div className="rounded-lg border border-border bg-surface-card p-6">
-        <h2 className="text-lg font-semibold text-text-primary">
-          Recent Activity
-        </h2>
-        <p className="mt-4 text-sm text-text-secondary">
-          Your recent activity will appear here
-        </p>
-      </div>
-    </div>
-  );
+  const renderDashboard = () => {
+    const userName = user.displayName || user.firstName;
+
+    switch (role) {
+      case "learner":
+        return <LearnerDashboard userName={userName} />;
+      case "tutor":
+        return <TutorDashboard userName={userName} />;
+      case "employer":
+        return <EmployerDashboard userName={userName} />;
+      default:
+        return null;
+    }
+  };
+
+  return renderDashboard();
 }
+

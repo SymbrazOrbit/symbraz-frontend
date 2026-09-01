@@ -7,16 +7,18 @@ import { RoleSwitcher } from "./role-switcher";
 import { type Role } from "@/lib/dashboard-items";
 
 interface DashboardShellProps {
-  role: Role;
+  role?: Role;
   userDisplayName?: string;
   userPhotoUrl?: string;
   walletBalance?: string;
   availableRoles?: Role[];
+  showSidebar?: boolean;
   children: React.ReactNode;
 }
 
 export function DashboardShell({
-  role,
+  showSidebar = true,
+  role = "learner",
   userDisplayName = "User",
   userPhotoUrl,
   walletBalance = "0.00",
@@ -43,11 +45,13 @@ export function DashboardShell({
 
       <div className="flex flex-1 overflow-hidden">
         {/* Sidebar */}
-        <Sidebar
-          role={role}
-          isOpen={sidebarOpen}
-          onClose={() => setSidebarOpen(false)}
-        />
+        {showSidebar && (
+          <Sidebar
+            role={role}
+            isOpen={sidebarOpen}
+            onClose={() => setSidebarOpen(false)}
+          />
+        )}
 
         {/* Main Content */}
         <main className="flex-1 overflow-y-auto">

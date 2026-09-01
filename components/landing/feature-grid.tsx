@@ -23,7 +23,7 @@ const features = [
 
 export function FeatureGrid() {
   return (
-    <section id="security" className="bg-background py-16">
+    <section id="security" className="bg-white py-16">
       <div className="mx-auto max-w-6xl px-6">
         <div className="grid gap-8 md:grid-cols-3">
           {features.map((f, i) => (
@@ -33,13 +33,15 @@ export function FeatureGrid() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-80px" }}
               transition={{ duration: 0.5, delay: i * 0.08 }}
-              className="rounded-lg border border-border bg-surface p-6 transition-shadow hover:shadow-hover"
+              className="rounded-lg border border-gray-200 bg-white p-6 transition-shadow hover:shadow-md"
             >
-              <f.icon className="h-6 w-6 text-accent" />
-              <h3 className="mt-4 text-base font-semibold text-primary">
+              <f.icon className="h-6 w-6 text-gray-900" />
+
+              <h3 className="mt-4 text-base font-semibold text-gray-900">
                 {f.title}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+
+              <p className="mt-2 text-sm leading-relaxed text-gray-600">
                 {f.body}
               </p>
             </motion.div>

@@ -55,14 +55,41 @@ export function TopNav({
           </button>
 
           <Link href="/" className="flex shrink-0 items-center gap-2">
-            <svg width="26" height="26" viewBox="0 0 60 60" aria-hidden="true">
-            <circle cx="28" cy="28" r="14" fill="none" stroke="#0B117A" strokeWidth="6" />
-            <ellipse cx="28" cy="28" rx="21" ry="8" fill="none" stroke="#F76206" strokeWidth="1.2" strokeDasharray="2 2" transform="rotate(-20 28 28)" />
-            <circle cx="43" cy="21" r="2.4" fill="#F76206" />
-          </svg>
+            <svg
+              width="26"
+              height="26"
+              viewBox="0 0 60 60"
+              aria-hidden="true"
+            >
+              <circle
+                cx="28"
+                cy="28"
+                r="14"
+                fill="none"
+                stroke="#0B117A"
+                strokeWidth="6"
+              />
+              <ellipse
+                cx="28"
+                cy="28"
+                rx="21"
+                ry="8"
+                fill="none"
+                stroke="#F76206"
+                strokeWidth="1.2"
+                strokeDasharray="2 2"
+                transform="rotate(-20 28 28)"
+              />
+              <circle
+                cx="43"
+                cy="21"
+                r="2.4"
+                fill="#F76206"
+              />
+            </svg>
 
             <span className="hidden text-xs font-semibold tracking-wide text-primary sm:inline">
-              SYMBRAZ ORBIT
+              Orbit
             </span>
           </Link>
         </div>

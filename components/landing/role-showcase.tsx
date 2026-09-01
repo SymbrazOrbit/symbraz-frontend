@@ -50,13 +50,14 @@ export function RoleShowcase() {
   const current = roles.find((r) => r.key === active)!;
 
   return (
-    <section id="roles" className="bg-surface py-16">
+    <section id="roles" className="bg-white py-16">
       <div className="mx-auto max-w-6xl px-6">
         <div className="max-w-xl">
-          <span className="text-xs font-medium uppercase tracking-wide text-ink-secondary">
+          <span className="text-xs font-medium uppercase tracking-wide text-gray-600">
             Built for how you actually work
           </span>
-          <h2 className="mt-3 font-display text-2xl text-primary sm:text-3xl">
+
+          <h2 className="mt-3 font-display text-2xl text-gray-900 sm:text-3xl">
             One account. Three ways to use it.
           </h2>
         </div>
@@ -64,10 +65,11 @@ export function RoleShowcase() {
         <div
           role="tablist"
           aria-label="Product roles"
-          className="mt-10 flex gap-2 border-b border-border"
+          className="mt-10 flex gap-2 border-b border-gray-200"
         >
           {roles.map((role) => {
             const isActive = active === role.key;
+
             return (
               <button
                 key={role.key}
@@ -75,16 +77,24 @@ export function RoleShowcase() {
                 aria-selected={isActive}
                 onClick={() => setActive(role.key)}
                 className={`relative flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors ${
-                  isActive ? "text-primary" : "text-ink-secondary"
+                  isActive
+                    ? "text-gray-900"
+                    : "text-gray-600 hover:text-gray-900"
                 }`}
               >
                 <role.icon className="h-4 w-4" />
+
                 {role.label}
+
                 {isActive && (
                   <motion.span
                     layoutId="role-tab-underline"
-                    className="absolute -bottom-px left-0 right-0 h-0.5 bg-accent"
-                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                    className="absolute -bottom-px left-0 right-0 h-0.5 bg-gray-900"
+                    transition={{
+                      type: "spring",
+                      stiffness: 400,
+                      damping: 32,
+                    }}
                   />
                 )}
               </button>
@@ -101,13 +111,17 @@ export function RoleShowcase() {
             transition={{ duration: 0.25, ease: "easeOut" }}
             className="grid gap-8 py-10 md:grid-cols-2"
           >
-            <h3 className="font-display text-xl leading-snug text-primary sm:text-2xl">
+            <h3 className="font-display text-xl leading-snug text-gray-900 sm:text-2xl">
               {current.headline}
             </h3>
+
             <ul className="space-y-4">
               {current.points.map((point) => (
-                <li key={point} className="flex gap-3 text-sm text-ink-secondary">
-                  <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+                <li
+                  key={point}
+                  className="flex gap-3 text-sm text-gray-600"
+                >
+                  <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-gray-900" />
                   {point}
                 </li>
               ))}

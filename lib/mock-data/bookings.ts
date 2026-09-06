@@ -1,5 +1,4 @@
 import type { BookingWithTutor } from "@/types/booking-dashboard";
-import { MOCK_TUTORS } from "@/lib/mock-data/tutors";
 
 const today = new Date();
 const tomorrow = new Date(today);

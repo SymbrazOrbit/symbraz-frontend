@@ -1,100 +1,95 @@
 import { axiosInstance } from "./axios";
 import type { MarketplaceSearchParams } from "@/schemas/marketplace-search.schema";
 import type {
-  TutorProfile,
-  TutorSearchResponse,
-  TutorDetailProfile,
-  TutorReviewsResponse,
-  PortfolioItem,
-  TutorAvailability,
+  ServiceListingSearchResponse,
+  ServiceListingSearchItem,
+  TutorPublicProfile,
+  AvailabilityResponse,
 } from "@/types/tutor";
 
+interface ApiEnvelope<T> {
+  success: boolean;
+  statusCode: number;
+  data: T;
+  meta: { timestamp: string };
+}
+
 /**
- * Search and browse tutors with filters and pagination
- * TODO: Confirm actual endpoint path and query parameter names with backend
+ * Search published, KYC-verified tutors' service listings.
+ * Backend: GET /service-listings
  */
-export async function searchTutors(
+export async function searchServiceListings(
   params: MarketplaceSearchParams
-): Promise<TutorSearchResponse> {
-  const { data } = await axiosInstance.get<{
-    success: boolean;
-    statusCode: number;
-    data: TutorSearchResponse;
-    meta: { timestamp: string };
-  }>("/tutors/search", { params });
+): Promise<ServiceListingSearchResponse> {
+  const { data } = await axiosInstance.get<ApiEnvelope<ServiceListingSearchResponse>>(
+    "/service-listings",
+    { params }
+  );
 
   return data.data;
 }
 
 /**
- * Fetch a single tutor's full profile
- * TODO: Confirm actual endpoint path with backend
+ * Fetch a single service listing (what the learner is actually booking).
+ * Backend: GET /service-listings/:id
+ */
+export async function getServiceListing(
+  listingId: string
+): Promise<ServiceListingSearchItem> {
+  const { data } = await axiosInstance.get<ApiEnvelope<ServiceListingSearchItem>>(
+    `/service-listings/${listingId}`
+  );
+
+  return data.data;
+}
+
+/**
+ * Fetch every published listing belonging to one tutor profile, used by the
+ * tutor detail page and the booking page (which needs a listing id, not
+ * just a tutor id, to create a booking).
+ * Backend: GET /service-listings?tutorProfileId=...
+ */
+export async function getListingsForTutor(
+  tutorProfileId: string
+): Promise<ServiceListingSearchItem[]> {
+  const { data } = await axiosInstance.get<ApiEnvelope<ServiceListingSearchResponse>>(
+    "/service-listings",
+    { params: { tutorProfileId, limit: 50 } }
+  );
+
+  return data.data.items;
+}
+
+/**
+ * Fetch a tutor's public profile (education, certifications, work history,
+ * portfolio). No rating/review data - there is no reviews system on the
+ * backend yet.
+ * Backend: GET /tutor-profiles/:id/full
  */
 export async function getTutorProfile(
-  tutorId: string
-): Promise<TutorDetailProfile> {
-  const { data } = await axiosInstance.get<{
-    success: boolean;
-    statusCode: number;
-    data: TutorDetailProfile;
-    meta: { timestamp: string };
-  }>(`/tutors/${tutorId}`);
+  tutorProfileId: string
+): Promise<TutorPublicProfile> {
+  const { data } = await axiosInstance.get<ApiEnvelope<TutorPublicProfile>>(
+    `/tutor-profiles/${tutorProfileId}/full`
+  );
 
   return data.data;
 }
 
 /**
- * Fetch reviews for a tutor with pagination
- * TODO: Confirm actual endpoint path and query parameter names with backend
+ * Fetch open booking slots for a listing on a given date, derived from the
+ * tutor's weekly schedule minus their existing bookings that day.
+ * Backend: GET /service-listings/:id/availability
  */
-export async function getTutorReviews(
-  tutorId: string,
-  page: number = 1,
-  limit: number = 10,
-  sortBy: "recent" | "highest" | "helpful" = "recent"
-): Promise<TutorReviewsResponse> {
-  const { data } = await axiosInstance.get<{
-    success: boolean;
-    statusCode: number;
-    data: TutorReviewsResponse;
-    meta: { timestamp: string };
-  }>(`/tutors/${tutorId}/reviews`, {
-    params: { page, limit, sortBy },
-  });
-
-  return data.data;
-}
-
-/**
- * Fetch portfolio items for a tutor
- * TODO: Confirm actual endpoint path with backend
- */
-export async function getTutorPortfolio(
-  tutorId: string
-): Promise<PortfolioItem[]> {
-  const { data } = await axiosInstance.get<{
-    success: boolean;
-    statusCode: number;
-    data: PortfolioItem[];
-    meta: { timestamp: string };
-  }>(`/tutors/${tutorId}/portfolio`);
-
-  return data.data;
-}
-
-/**
- * Fetch tutor's availability for the next 7 days
- * TODO: Confirm actual endpoint path with backend
- */
-export async function getTutorAvailability(
-  tutorId: string
-): Promise<TutorAvailability[]> {
-  const { data } = await axiosInstance.get<{
-    success: boolean;
-    statusCode: number;
-    data: TutorAvailability[];
-    meta: { timestamp: string };
-  }>(`/tutors/${tutorId}/availability`);
+export async function getListingAvailability(
+  listingId: string,
+  date: string,
+  durationMinutes = 60
+): Promise<AvailabilityResponse> {
+  const { data } = await axiosInstance.get<ApiEnvelope<AvailabilityResponse>>(
+    `/service-listings/${listingId}/availability`,
+    { params: { date, durationMinutes } }
+  );
 
   return data.data;
 }

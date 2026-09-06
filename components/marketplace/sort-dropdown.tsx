@@ -5,13 +5,12 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface SortOption {
-  value: "relevance" | "rating" | "price-low" | "price-high" | "newest";
+  value: "relevance" | "price-low" | "price-high" | "newest";
   label: string;
 }
 
 const SORT_OPTIONS: SortOption[] = [
   { value: "relevance", label: "Most Relevant" },
-  { value: "rating", label: "Highest Rated" },
   { value: "price-low", label: "Price: Low to High" },
   { value: "price-high", label: "Price: High to Low" },
   { value: "newest", label: "Newest" },
@@ -19,7 +18,7 @@ const SORT_OPTIONS: SortOption[] = [
 
 interface SortDropdownProps {
   value: string;
-  onChange: (value: "relevance" | "rating" | "price-low" | "price-high" | "newest") => void;
+  onChange: (value: "relevance" | "price-low" | "price-high" | "newest") => void;
 }
 
 export function SortDropdown({ value, onChange }: SortDropdownProps) {

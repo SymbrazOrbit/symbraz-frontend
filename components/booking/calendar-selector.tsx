@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Calendar } from "lucide-react";
-import { getBookingDateRange, getDateString, isValidBookingDate } from "@/lib/mock-data/booking";
+import { getBookingDateRange, getDateString, isValidBookingDate } from "@/lib/booking-utils";
 
 interface CalendarSelectorProps {
   selectedDate: string | null;
@@ -131,7 +131,7 @@ export function CalendarSelector({ selectedDate, onSelectDate }: CalendarSelecto
 
         {/* Help Text */}
         <p className="text-xs text-text-secondary">
-          Bookings available 7-60 days in advance
+          Showing availability for the tutor&apos;s working hours on each date
         </p>
       </div>
     </motion.div>

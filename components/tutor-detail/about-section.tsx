@@ -1,11 +1,11 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { BookOpen, Award, Globe } from "lucide-react";
-import type { TutorDetailProfile } from "@/types/tutor";
+import { BookOpen, Award, GraduationCap } from "lucide-react";
+import type { TutorPublicProfile } from "@/types/tutor";
 
 interface TutorAboutProps {
-  tutor: TutorDetailProfile;
+  tutor: TutorPublicProfile;
   delay?: number;
 }
 
@@ -20,76 +20,51 @@ export function TutorAbout({ tutor, delay = 0.1 }: TutorAboutProps) {
       <div>
         <h2 className="mb-4 text-xl font-semibold text-text-primary">About</h2>
         <p className="whitespace-pre-line text-text-secondary leading-relaxed">
-          {tutor.fullBio}
+          {tutor.user.bio || "This tutor hasn't added a bio yet."}
         </p>
       </div>
 
-      <div className="grid gap-6 sm:grid-cols-2">
-        {/* Experience */}
-        <div>
-          <div className="mb-2 flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-primary" />
-            <h3 className="font-semibold text-text-primary">Experience</h3>
-          </div>
-          <p className="text-text-secondary">
-            {tutor.experienceYears} years of teaching experience
-          </p>
+      <div>
+        <div className="mb-2 flex items-center gap-2">
+          <BookOpen className="h-5 w-5 text-primary" />
+          <h3 className="font-semibold text-text-primary">Experience</h3>
         </div>
-
-        {/* Success Rate */}
-        <div>
-          <div className="mb-2 flex items-center gap-2">
-            <Award className="h-5 w-5 text-primary" />
-            <h3 className="font-semibold text-text-primary">Success Rate</h3>
-          </div>
-          <p className="text-text-secondary">{tutor.successRate}% student success rate</p>
-        </div>
-
-        {/* Teaching Style */}
-        <div className="sm:col-span-2">
-          <h3 className="mb-2 font-semibold text-text-primary">Teaching Style</h3>
-          <p className="text-text-secondary">{tutor.teachingStyle}</p>
-        </div>
+        <p className="text-text-secondary">
+          {tutor.yearsExperience} years of teaching experience
+        </p>
       </div>
 
-      {/* Education */}
-      {tutor.education && (
+      {tutor.education.length > 0 && (
         <div>
-          <h3 className="mb-2 font-semibold text-text-primary">Education</h3>
-          <p className="text-text-secondary">{tutor.education}</p>
+          <div className="mb-2 flex items-center gap-2">
+            <GraduationCap className="h-5 w-5 text-primary" />
+            <h3 className="font-semibold text-text-primary">Education</h3>
+          </div>
+          <div className="space-y-2">
+            {tutor.education.map((entry) => (
+              <div key={entry.id} className="text-text-secondary">
+                <span className="font-medium text-text-primary">{entry.degree}</span>
+                {" - "}
+                {entry.institution}
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
-      {/* Languages */}
-      <div>
-        <div className="mb-2 flex items-center gap-2">
-          <Globe className="h-5 w-5 text-primary" />
-          <h3 className="font-semibold text-text-primary">Languages</h3>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {tutor.languages.map((language) => (
-            <span
-              key={language}
-              className="rounded-full bg-primary/10 px-3 py-1 text-sm text-primary"
-            >
-              {language}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* Certifications */}
       {tutor.certifications.length > 0 && (
         <div>
           <h3 className="mb-2 font-semibold text-text-primary">Certifications</h3>
           <div className="space-y-2">
             {tutor.certifications.map((cert) => (
               <div
-                key={cert}
+                key={cert.id}
                 className="flex items-center gap-2 rounded-md bg-success/10 px-3 py-2"
               >
                 <Award className="h-4 w-4 text-success" />
-                <span className="text-sm text-text-primary">{cert}</span>
+                <span className="text-sm text-text-primary">
+                  {cert.name} &middot; {cert.issuer}
+                </span>
               </div>
             ))}
           </div>

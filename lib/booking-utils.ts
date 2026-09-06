@@ -1,3 +1,5 @@
+// Real date/pricing helpers shared by the booking flow.
+
 /** Format a "HH:mm" 24-hour string as 12-hour, e.g. "14:30" -> "2:30 PM". */
 export function formatTime12Hour(time24: string): string {
   const [hours, minutes] = time24.split(":");
@@ -52,4 +54,14 @@ export function getBookingDateRange(): { start: Date; end: Date } {
  */
 export function calculateSessionCost(hourlyRate: number, durationMinutes: number): number {
   return Math.round((hourlyRate / 60) * durationMinutes * 100) / 100;
+}
+
+// A booking can only be cancelled while it's still awaiting the tutor's
+// acceptance or already confirmed - this mirrors the exact check the
+// backend enforces in BookingLifecycleProvider.cancel(). There is no
+// time-based cutoff (no "24 hours before" rule) and no partial-refund
+// tiering on the backend: cancelling a cancellable booking always refunds
+// the full escrowed amount back to the wallet.
+export function canCancelBooking(status: string): boolean {
+  return status === "pending_tutor_acceptance" || status === "confirmed";
 }

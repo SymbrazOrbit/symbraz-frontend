@@ -3,12 +3,12 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { AlertCircle, X, Loader } from "lucide-react";
 import { useState } from "react";
-import type { BookingWithTutor } from "@/types/booking-dashboard";
+import type { Booking } from "@/types/booking";
 import { useCancelBooking } from "@/hooks/useCancelBooking";
-import { canCancelBooking, getRefundAmount } from "@/lib/mock-data/bookings";
+import { canCancelBooking } from "@/lib/booking-utils";
 
 interface CancelBookingModalProps {
-  booking: BookingWithTutor | null;
+  booking: Booking | null;
   isOpen: boolean;
   onClose: () => void;
   onConfirm?: () => void;
@@ -20,20 +20,19 @@ export function CancelBookingModal({
   onClose,
   onConfirm,
 }: CancelBookingModalProps) {
-  const { cancelBooking, isProcessing, error, setError } = useCancelBooking();
+  const { cancelBooking, isProcessing, error } = useCancelBooking();
   const [confirmed, setConfirmed] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
   if (!booking) return null;
 
-  const canCancel = canCancelBooking(booking);
-  const refundAmount = getRefundAmount(booking);
+  const canCancel = canCancelBooking(booking.status);
 
   const handleCancel = async () => {
     if (!confirmed) return;
 
-    const success = await cancelBooking(booking);
-    if (success) {
+    try {
+      await cancelBooking({ bookingId: booking.id });
       setIsSuccess(true);
       setTimeout(() => {
         onConfirm?.();
@@ -41,23 +40,17 @@ export function CancelBookingModal({
         setConfirmed(false);
         setIsSuccess(false);
       }, 2000);
+    } catch {
+      // error is already surfaced via the hook's `error` value
     }
   };
 
-  const formatDate = (dateString: string): string => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-    });
+  const formatDate = (iso: string): string => {
+    return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
   };
 
-  const formatTime = (timeString: string): string => {
-    const [hours, minutes] = timeString.split(":");
-    const hour = parseInt(hours);
-    const ampm = hour >= 12 ? "PM" : "AM";
-    const hour12 = hour % 12 || 12;
-    return `${hour12}:${minutes} ${ampm}`;
+  const formatTime = (iso: string): string => {
+    return new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
   };
 
   return (
@@ -74,14 +67,11 @@ export function CancelBookingModal({
             initial={{ scale: 0.95, y: 20 }}
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.95, y: 20 }}
-            onClick={e => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
             className="bg-surface-card rounded-lg max-w-md w-full"
           >
-            {/* Header */}
             <div className="p-6 border-b border-border flex items-start justify-between">
-              <h2 className="text-lg font-bold text-text-primary">
-                Cancel Session
-              </h2>
+              <h2 className="text-lg font-bold text-text-primary">Cancel Session</h2>
               <button
                 onClick={onClose}
                 className="text-text-secondary hover:text-text-primary transition-colors"
@@ -90,7 +80,6 @@ export function CancelBookingModal({
               </button>
             </div>
 
-            {/* Content */}
             <div className="p-6 space-y-4">
               {!isSuccess && !canCancel && (
                 <motion.div
@@ -100,11 +89,9 @@ export function CancelBookingModal({
                 >
                   <AlertCircle className="h-5 w-5 text-error shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-medium text-error text-sm">
-                      Cannot Cancel
-                    </p>
+                    <p className="font-medium text-error text-sm">Cannot Cancel</p>
                     <p className="text-xs text-text-secondary mt-1">
-                      Cancellations must be made at least 24 hours before the session.
+                      This booking is no longer in a state that allows cancellation.
                     </p>
                   </div>
                 </motion.div>
@@ -112,49 +99,41 @@ export function CancelBookingModal({
 
               {!isSuccess && canCancel && (
                 <>
-                  {/* Session Info */}
                   <div className="p-4 rounded-lg bg-surface-bg">
                     <p className="text-sm font-medium text-text-primary mb-2">
-                      {booking.tutorName}
+                      {booking.tutorUser.displayName}
                     </p>
                     <p className="text-xs text-text-secondary">
-                      {formatDate(booking.date)} at {formatTime(booking.time)}
+                      {formatDate(booking.scheduledStartAt)} at {formatTime(booking.scheduledStartAt)}
                     </p>
                   </div>
 
-                  {/* Refund Info */}
                   <div className="p-4 rounded-lg bg-success/5 border border-success/20">
-                    <p className="text-xs font-medium text-success mb-1">
-                      Refund Amount
-                    </p>
+                    <p className="text-xs font-medium text-success mb-1">Refund Amount</p>
                     <p className="text-lg font-bold text-success">
-                      ${refundAmount.toFixed(2)}
+                      {booking.currency} {booking.price}
                     </p>
                     <p className="text-xs text-text-secondary mt-2">
-                      {refundAmount === booking.totalCost
-                        ? "Full refund will be processed"
-                        : "Partial refund will be processed"}
+                      Full refund back to your wallet balance
                     </p>
                   </div>
 
-                  {/* Cancellation Policy */}
                   <div className="p-4 rounded-lg bg-surface-bg">
                     <p className="text-xs font-medium text-text-primary mb-2">
                       Cancellation Policy
                     </p>
                     <ul className="text-xs text-text-secondary space-y-1">
-                      <li>• Refunds processed within 48 hours</li>
-                      <li>• Tutor will be notified</li>
-                      <li>• Cannot undo after confirmation</li>
+                      <li>&bull; Refund is returned to your wallet immediately</li>
+                      <li>&bull; The tutor will be notified</li>
+                      <li>&bull; Cannot undo after confirmation</li>
                     </ul>
                   </div>
 
-                  {/* Confirmation Checkbox */}
                   <label className="flex items-start gap-3 cursor-pointer p-3 rounded-lg border-2 border-border hover:border-error/50 transition-all">
                     <input
                       type="checkbox"
                       checked={confirmed}
-                      onChange={e => setConfirmed(e.target.checked)}
+                      onChange={(e) => setConfirmed(e.target.checked)}
                       className="w-4 h-4 rounded border-border mt-0.5 shrink-0"
                     />
                     <div>
@@ -167,11 +146,12 @@ export function CancelBookingModal({
                     </div>
                   </label>
 
-                  {/* Error Message */}
                   {error && (
                     <motion.div
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
+                      role="alert"
+                      aria-live="assertive"
                       className="p-3 rounded-lg bg-error/5 border border-error/20"
                     >
                       <p className="text-xs text-error">{error}</p>
@@ -191,19 +171,16 @@ export function CancelBookingModal({
                     transition={{ duration: 0.5 }}
                     className="mb-4 text-4xl"
                   >
-                    ✓
+                    &#10003;
                   </motion.div>
-                  <p className="font-semibold text-text-primary mb-2">
-                    Session Cancelled
-                  </p>
+                  <p className="font-semibold text-text-primary mb-2">Session Cancelled</p>
                   <p className="text-sm text-text-secondary">
-                    Refund of ${refundAmount.toFixed(2)} will be processed within 48 hours
+                    {booking.currency} {booking.price} was returned to your wallet
                   </p>
                 </motion.div>
               )}
             </div>
 
-            {/* Footer */}
             <div className="p-6 border-t border-border space-y-2">
               {!isSuccess && (
                 <>
@@ -216,9 +193,7 @@ export function CancelBookingModal({
                         : "bg-text-secondary/10 text-text-secondary/50 cursor-not-allowed"
                     }`}
                   >
-                    {isProcessing && (
-                      <Loader className="h-4 w-4 animate-spin" />
-                    )}
+                    {isProcessing && <Loader className="h-4 w-4 animate-spin" />}
                     {isProcessing ? "Processing..." : "Confirm Cancellation"}
                   </button>
 

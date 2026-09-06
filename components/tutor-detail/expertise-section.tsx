@@ -2,14 +2,18 @@
 
 import { motion } from "framer-motion";
 import { Zap, Briefcase } from "lucide-react";
-import type { TutorDetailProfile } from "@/types/tutor";
+import type { TutorPublicProfile } from "@/types/tutor";
 
 interface TutorExpertiseProps {
-  tutor: TutorDetailProfile;
+  tutor: TutorPublicProfile;
   delay?: number;
 }
 
 export function TutorExpertise({ tutor, delay = 0.15 }: TutorExpertiseProps) {
+  if (tutor.expertiseAreas.length === 0 && tutor.industriesServed.length === 0) {
+    return null;
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
@@ -20,27 +24,27 @@ export function TutorExpertise({ tutor, delay = 0.15 }: TutorExpertiseProps) {
       <div>
         <h2 className="mb-4 text-xl font-semibold text-text-primary">Expertise</h2>
 
-        {/* Subjects */}
-        <div className="mb-6">
-          <div className="mb-3 flex items-center gap-2">
-            <Zap className="h-5 w-5 text-primary" />
-            <h3 className="font-semibold text-text-primary">Subjects & Skills</h3>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {tutor.subjects.map((subject) => (
-              <span
-                key={subject}
-                className="rounded-full bg-primary/10 px-3.5 py-1.5 text-sm font-medium text-primary"
-              >
-                {subject}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Industries Served */}
-        {tutor.industriesServed && tutor.industriesServed.length > 0 && (
+        {tutor.expertiseAreas.length > 0 && (
           <div className="mb-6">
+            <div className="mb-3 flex items-center gap-2">
+              <Zap className="h-5 w-5 text-primary" />
+              <h3 className="font-semibold text-text-primary">Subjects & Skills</h3>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {tutor.expertiseAreas.map((subject) => (
+                <span
+                  key={subject}
+                  className="rounded-full bg-primary/10 px-3.5 py-1.5 text-sm font-medium text-primary"
+                >
+                  {subject}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {tutor.industriesServed.length > 0 && (
+          <div>
             <div className="mb-3 flex items-center gap-2">
               <Briefcase className="h-5 w-5 text-primary" />
               <h3 className="font-semibold text-text-primary">Industries Served</h3>
@@ -55,21 +59,6 @@ export function TutorExpertise({ tutor, delay = 0.15 }: TutorExpertiseProps) {
             </div>
           </div>
         )}
-
-        {/* Delivery Modes */}
-        <div>
-          <h3 className="mb-3 font-semibold text-text-primary">Delivery Modes</h3>
-          <div className="flex flex-wrap gap-2">
-            {tutor.deliveryMode.map((mode) => (
-              <span
-                key={mode}
-                className="rounded-md border border-border bg-surface-bg px-3 py-1.5 text-sm text-text-primary capitalize"
-              >
-                {mode}
-              </span>
-            ))}
-          </div>
-        </div>
       </div>
     </motion.div>
   );

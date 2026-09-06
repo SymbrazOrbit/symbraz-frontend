@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, Loader2 } from "lucide-react";
+import axios from "axios";
 import {
   registerSchema,
   type RegisterFormValues,
@@ -76,6 +77,9 @@ export function RegisterForm() {
     mutation.mutate(values);
   }
 
+  const isDuplicateAccount =
+    axios.isAxiosError(mutation.error) && mutation.error.response?.status === 409;
+
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
       <AnimatePresence>
@@ -85,10 +89,22 @@ export function RegisterForm() {
             animate={{ opacity: 1, y: 0, height: "auto" }}
             exit={{ opacity: 0, y: -8, height: 0 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
+            role="alert"
+            aria-live="assertive"
             className="flex items-start gap-2 overflow-hidden rounded-md border border-error/30 bg-error/5 px-4 py-3 text-sm text-error"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{getRegisterErrorMessage(mutation.error)}</span>
+            <span>
+              {getRegisterErrorMessage(mutation.error)}
+              {isDuplicateAccount && (
+                <>
+                  {" "}
+                  <Link href="/login" className="font-medium underline underline-offset-2">
+                    Log in instead?
+                  </Link>
+                </>
+              )}
+            </span>
           </motion.div>
         )}
       </AnimatePresence>

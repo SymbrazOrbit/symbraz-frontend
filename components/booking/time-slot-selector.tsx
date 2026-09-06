@@ -2,22 +2,22 @@
 
 import { motion } from "framer-motion";
 import { Clock } from "lucide-react";
-import type { BookingSlot } from "@/types/booking";
-import { formatTime12Hour } from "@/lib/mock-data/booking";
+import type { AvailabilitySlot } from "@/types/tutor";
+import { formatIsoTime12Hour } from "@/lib/booking-utils";
 
-interface TimeSlotselectorProps {
-  slots: BookingSlot[] | null;
+interface TimeSlotSelectorProps {
+  slots: AvailabilitySlot[] | undefined;
   isLoading: boolean;
-  selectedTime: string | null;
-  onSelectTime: (time: string) => void;
+  selectedStartAt: string | null;
+  onSelectSlot: (slot: AvailabilitySlot) => void;
 }
 
 export function TimeSlotSelector({
   slots,
   isLoading,
-  selectedTime,
-  onSelectTime,
-}: TimeSlotselectorProps) {
+  selectedStartAt,
+  onSelectSlot,
+}: TimeSlotSelectorProps) {
   if (isLoading) {
     return (
       <motion.div
@@ -32,10 +32,7 @@ export function TimeSlotSelector({
         </div>
         <div className="space-y-2">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div
-              key={i}
-              className="h-10 rounded-md bg-surface-bg animate-pulse"
-            />
+            <div key={i} className="h-10 rounded-md bg-surface-bg animate-pulse" />
           ))}
         </div>
       </motion.div>
@@ -55,13 +52,11 @@ export function TimeSlotSelector({
           <h3 className="text-lg font-semibold text-text-primary">Select Time</h3>
         </div>
         <p className="text-sm text-text-secondary">
-          No time slots available for this date. Please select a different date.
+          This tutor has no working hours set for this date. Please select a different date.
         </p>
       </motion.div>
     );
   }
-
-  const availableSlots = slots.filter(slot => slot.available);
 
   return (
     <motion.div
@@ -78,30 +73,30 @@ export function TimeSlotSelector({
       <div className="space-y-2">
         <div className="grid grid-cols-3 gap-2 md:grid-cols-4">
           {slots.map((slot, index) => {
-            const isAvailable = slot.available;
-            const isSelected = selectedTime === slot.time;
+            const isSelected = selectedStartAt === slot.startAt;
 
             return (
               <motion.button
-                key={slot.time}
-                onClick={() => isAvailable && onSelectTime(slot.time)}
-                disabled={!isAvailable}
+                key={slot.startAt}
+                onClick={() => slot.available && onSelectSlot(slot)}
+                disabled={!slot.available}
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.02 }}
-                whileHover={isAvailable ? { scale: 1.05 } : {}}
-                whileTap={isAvailable ? { scale: 0.95 } : {}}
+                whileHover={slot.available ? { scale: 1.05 } : {}}
+                whileTap={slot.available ? { scale: 0.95 } : {}}
                 className={`
                   py-2 px-3 rounded-md text-sm font-medium transition-all
-                  ${isSelected
-                    ? "bg-primary text-white"
-                    : isAvailable
-                      ? "bg-surface-bg text-text-primary hover:bg-primary/10 cursor-pointer"
-                      : "bg-surface-bg text-text-secondary/40 cursor-not-allowed"
+                  ${
+                    isSelected
+                      ? "bg-primary text-white"
+                      : slot.available
+                        ? "bg-surface-bg text-text-primary hover:bg-primary/10 cursor-pointer"
+                        : "bg-surface-bg text-text-secondary/40 cursor-not-allowed"
                   }
                 `}
               >
-                {formatTime12Hour(slot.time)}
+                {formatIsoTime12Hour(slot.startAt)}
               </motion.button>
             );
           })}
@@ -117,12 +112,6 @@ export function TimeSlotSelector({
             <span>Booked</span>
           </div>
         </div>
-      </div>
-
-      <div className="mt-4 p-3 bg-surface-bg rounded-md">
-        <p className="text-xs text-text-secondary">
-          <span className="font-medium text-text-primary">Timezone:</span> America/New_York (EDT)
-        </p>
       </div>
     </motion.div>
   );

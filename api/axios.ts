@@ -9,6 +9,17 @@ export const axiosInstance = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
+// Endpoints that should never go through the token-refresh-and-retry flow below.
+// A 401 from one of these means "bad credentials" or "bad/expired refresh token",
+// not "access token expired" - retrying it or redirecting the page would only
+// hide the real error from the caller (e.g. the login form).
+const AUTH_ENDPOINTS = ["/auth/login", "/auth/register", "/auth/refresh", "/auth/logout"];
+
+function isAuthEndpoint(url?: string): boolean {
+  if (!url) return false;
+  return AUTH_ENDPOINTS.some((endpoint) => url.includes(endpoint));
+}
+
 interface RefreshResponse {
   success: boolean;
   statusCode: number;
@@ -64,6 +75,13 @@ axiosInstance.interceptors.response.use(
     };
 
     if (!originalRequest) {
+      return Promise.reject(error);
+    }
+
+    if (isAuthEndpoint(originalRequest.url)) {
+      // Let login/register/refresh/logout failures bubble straight to the
+      // caller so their own error handling (e.g. useLogin/useRegister) can
+      // show the right message instead of triggering a silent redirect.
       return Promise.reject(error);
     }
 

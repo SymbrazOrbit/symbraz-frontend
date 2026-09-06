@@ -6,9 +6,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, Loader2, Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
+import axios from "axios";
 import { loginSchema, type LoginFormValues } from "@/schemas/login.schema";
 import { useLogin } from "@/hooks/useLogin";
-import { getRegisterErrorMessage } from "@/lib/get-error-message";
+import { getLoginErrorMessage } from "@/lib/get-error-message";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { buttonVariants } from "@/components/ui/button";
@@ -37,6 +38,9 @@ export function LoginForm() {
     mutation.mutate(loginPayload);
   }
 
+  const isInvalidCredentials =
+    axios.isAxiosError(mutation.error) && mutation.error.response?.status === 401;
+
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
       <AnimatePresence>
@@ -46,10 +50,24 @@ export function LoginForm() {
             animate={{ opacity: 1, y: 0, height: "auto" }}
             exit={{ opacity: 0, y: -8, height: 0 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
+            role="alert"
+            aria-live="assertive"
             className="flex items-start gap-2 overflow-hidden rounded-md border border-error/30 bg-error/5 px-4 py-3 text-sm text-error"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{getRegisterErrorMessage(mutation.error)}</span>
+            <span>
+              {getLoginErrorMessage(mutation.error)}
+              {isInvalidCredentials && (
+                <>
+                  {" "}
+                  New here?{" "}
+                  <Link href="/signup" className="font-medium underline underline-offset-2">
+                    Create an account
+                  </Link>
+                  .
+                </>
+              )}
+            </span>
           </motion.div>
         )}
       </AnimatePresence>

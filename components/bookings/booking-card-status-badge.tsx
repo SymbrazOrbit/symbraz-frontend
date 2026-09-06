@@ -1,54 +1,68 @@
 "use client";
 
-import type { BookingStatus } from "@/types/booking-dashboard";
+import type { BookingStatus } from "@/types/booking";
 
 interface StatusBadgeProps {
   status: BookingStatus;
   showLabel?: boolean;
 }
 
-export function StatusBadge({ status, showLabel = true }: StatusBadgeProps) {
-  const getStatusStyles = (status: BookingStatus) => {
-    switch (status) {
-      case "confirmed":
-        return {
-          bg: "bg-success/10",
-          border: "border-success/20",
-          text: "text-success",
-          label: "Confirmed",
-        };
-      case "pending":
-        return {
-          bg: "bg-primary/10",
-          border: "border-primary/20",
-          text: "text-primary",
-          label: "Pending Confirmation",
-        };
-      case "completed":
-        return {
-          bg: "bg-primary/10",
-          border: "border-primary/20",
-          text: "text-primary",
-          label: "Completed",
-        };
-      case "cancelled":
-        return {
-          bg: "bg-error/10",
-          border: "border-error/20",
-          text: "text-error",
-          label: "Cancelled",
-        };
-      default:
-        return {
-          bg: "bg-text-secondary/10",
-          border: "border-text-secondary/20",
-          text: "text-text-secondary",
-          label: "Unknown",
-        };
-    }
-  };
+const STATUS_STYLES: Record<
+  BookingStatus,
+  { bg: string; border: string; text: string; label: string }
+> = {
+  pending_tutor_acceptance: {
+    bg: "bg-primary/10",
+    border: "border-primary/20",
+    text: "text-primary",
+    label: "Awaiting tutor",
+  },
+  confirmed: {
+    bg: "bg-success/10",
+    border: "border-success/20",
+    text: "text-success",
+    label: "Confirmed",
+  },
+  in_progress: {
+    bg: "bg-primary/10",
+    border: "border-primary/20",
+    text: "text-primary",
+    label: "In progress",
+  },
+  completed: {
+    bg: "bg-primary/10",
+    border: "border-primary/20",
+    text: "text-primary",
+    label: "Completed",
+  },
+  cancelled: {
+    bg: "bg-error/10",
+    border: "border-error/20",
+    text: "text-error",
+    label: "Cancelled",
+  },
+  declined: {
+    bg: "bg-error/10",
+    border: "border-error/20",
+    text: "text-error",
+    label: "Declined by tutor",
+  },
+  no_show: {
+    bg: "bg-warning/10",
+    border: "border-warning/20",
+    text: "text-warning",
+    label: "No show",
+  },
+  disputed: {
+    bg: "bg-warning/10",
+    border: "border-warning/20",
+    text: "text-warning",
+    label: "Disputed",
+  },
+};
 
-  const styles = getStatusStyles(status);
+export function StatusBadge({ status, showLabel = true }: StatusBadgeProps) {
+  const styles = STATUS_STYLES[status];
 
   return (
     <div
@@ -59,9 +73,7 @@ export function StatusBadge({ status, showLabel = true }: StatusBadgeProps) {
     >
       <div className={`w-2 h-2 rounded-full ${styles.text}`} />
       {showLabel && (
-        <span className={`text-xs font-medium ${styles.text}`}>
-          {styles.label}
-        </span>
+        <span className={`text-xs font-medium ${styles.text}`}>{styles.label}</span>
       )}
     </div>
   );

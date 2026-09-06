@@ -2,26 +2,21 @@
 
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, MapPin, Mail, Phone, Download } from "lucide-react";
-import type { BookingWithTutor } from "@/types/booking-dashboard";
+import { X } from "lucide-react";
+import type { Booking } from "@/types/booking";
 import { StatusBadge } from "./booking-card-status-badge";
 
 interface BookingDetailsModalProps {
-  booking: BookingWithTutor | null;
+  booking: Booking | null;
   isOpen: boolean;
   onClose: () => void;
 }
 
-export function BookingDetailsModal({
-  booking,
-  isOpen,
-  onClose,
-}: BookingDetailsModalProps) {
+export function BookingDetailsModal({ booking, isOpen, onClose }: BookingDetailsModalProps) {
   if (!booking) return null;
 
-  const formatDate = (dateString: string): string => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("en-US", {
+  const formatDate = (iso: string): string => {
+    return new Date(iso).toLocaleDateString("en-US", {
       weekday: "long",
       month: "long",
       day: "numeric",
@@ -29,13 +24,18 @@ export function BookingDetailsModal({
     });
   };
 
-  const formatTime = (timeString: string): string => {
-    const [hours, minutes] = timeString.split(":");
-    const hour = parseInt(hours);
-    const ampm = hour >= 12 ? "PM" : "AM";
-    const hour12 = hour % 12 || 12;
-    return `${hour12}:${minutes} ${ampm}`;
+  const formatTime = (iso: string): string => {
+    return new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
   };
+
+  const durationMinutes = Math.round(
+    (new Date(booking.scheduledEndAt).getTime() - new Date(booking.scheduledStartAt).getTime()) /
+      60000
+  );
+
+  const isCancelledLike = ["cancelled", "declined", "no_show", "disputed"].includes(
+    booking.status
+  );
 
   return (
     <AnimatePresence>
@@ -51,16 +51,15 @@ export function BookingDetailsModal({
             initial={{ scale: 0.95, y: 20 }}
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.95, y: 20 }}
-            onClick={e => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
             className="bg-surface-card rounded-lg max-w-md w-full max-h-[90vh] overflow-y-auto"
           >
-            {/* Header */}
             <div className="p-6 border-b border-border flex items-start justify-between">
               <div>
-                <h2 className="text-lg font-bold text-text-primary">
-                  Session Details
-                </h2>
-                <StatusBadge status={booking.status} />
+                <h2 className="text-lg font-bold text-text-primary">Session Details</h2>
+                <div className="mt-2">
+                  <StatusBadge status={booking.status} />
+                </div>
               </div>
               <button
                 onClick={onClose}
@@ -70,101 +69,100 @@ export function BookingDetailsModal({
               </button>
             </div>
 
-            {/* Content */}
             <div className="p-6 space-y-6">
-              {/* Tutor Info */}
               <div>
                 <p className="text-xs uppercase tracking-wide text-text-secondary font-medium mb-3">
                   Tutor
                 </p>
                 <div className="flex gap-3">
-                  <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                    <span className="font-bold text-primary">
-                      {booking.tutorAvatar}
-                    </span>
+                  <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0 overflow-hidden">
+                    {booking.tutorUser.photoUrl ? (
+                      <img
+                        src={booking.tutorUser.photoUrl}
+                        alt={booking.tutorUser.displayName}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <span className="font-bold text-primary">
+                        {booking.tutorUser.displayName.charAt(0)}
+                      </span>
+                    )}
                   </div>
                   <div>
                     <p className="font-semibold text-text-primary">
-                      {booking.tutorName}
+                      {booking.tutorUser.displayName}
                     </p>
-                    <p className="text-sm text-text-secondary">
-                      {booking.tutorHeadline}
-                    </p>
+                    <p className="text-sm text-text-secondary">{booking.serviceListing.title}</p>
                   </div>
                 </div>
               </div>
 
-              {/* Session Details */}
               <div className="p-4 rounded-lg bg-surface-bg space-y-3">
                 <div>
                   <p className="text-xs uppercase tracking-wide text-text-secondary font-medium mb-1">
                     Date & Time
                   </p>
                   <p className="font-medium text-text-primary">
-                    {formatDate(booking.date)} at{" "}
-                    {formatTime(booking.time)}
+                    {formatDate(booking.scheduledStartAt)} at {formatTime(booking.scheduledStartAt)}
                   </p>
                 </div>
                 <div>
                   <p className="text-xs uppercase tracking-wide text-text-secondary font-medium mb-1">
                     Duration
                   </p>
-                  <p className="font-medium text-text-primary">
-                    {booking.duration} minutes
-                  </p>
+                  <p className="font-medium text-text-primary">{durationMinutes} minutes</p>
                 </div>
                 <div>
                   <p className="text-xs uppercase tracking-wide text-text-secondary font-medium mb-1">
                     Total Cost
                   </p>
                   <p className="font-medium text-text-primary">
-                    ${booking.totalCost.toFixed(2)}
+                    {booking.currency} {booking.price}
                   </p>
                 </div>
               </div>
 
-              {/* Cancellation Info */}
-              {booking.status === "cancelled" && (
+              {isCancelledLike && (
                 <div className="p-4 rounded-lg bg-error/5 border border-error/20">
                   <p className="text-sm font-medium text-error mb-1">
-                    Session Cancelled
+                    {booking.status === "declined"
+                      ? "Declined by tutor"
+                      : booking.status === "no_show"
+                        ? "Marked as no-show"
+                        : booking.status === "disputed"
+                          ? "Under dispute"
+                          : "Session Cancelled"}
                   </p>
-                  <p className="text-xs text-text-secondary">
-                    Cancelled by {booking.cancelledBy} on{" "}
-                    {booking.cancelledAt
-                      ? new Date(booking.cancelledAt).toLocaleDateString()
-                      : "N/A"}
-                  </p>
-                  {booking.refundStatus && (
+                  {booking.cancelledAt && (
+                    <p className="text-xs text-text-secondary">
+                      {new Date(booking.cancelledAt).toLocaleDateString()}
+                    </p>
+                  )}
+                  {booking.cancellationReason && (
                     <p className="text-xs text-text-secondary mt-2">
-                      Refund status: {booking.refundStatus}
+                      {booking.cancellationReason}
+                    </p>
+                  )}
+                  {booking.status === "cancelled" && (
+                    <p className="text-xs text-text-secondary mt-2">
+                      A full refund was returned to your wallet.
                     </p>
                   )}
                 </div>
               )}
 
-              {/* Rating Info */}
-              {booking.rating && (
+              {booking.status === "completed" && (
                 <div className="p-4 rounded-lg bg-primary/5 border border-primary/20">
-                  <p className="text-sm font-medium text-text-primary mb-2">
-                    Your Review
-                  </p>
-                  <div className="mb-2">
-                    <span className="text-lg">
-                      {"★".repeat(booking.rating.stars)}
-                      {"☆".repeat(5 - booking.rating.stars)}
-                    </span>
-                  </div>
-                  <p className="text-xs text-text-secondary">
-                    {booking.rating.review}
+                  <p className="text-sm text-text-secondary">
+                    Ratings and reviews aren&apos;t available yet - we&apos;re still building this
+                    feature.
                   </p>
                 </div>
               )}
 
-              {/* Action Links */}
               <div className="space-y-2 pt-4 border-t border-border">
                 <Link
-                  href={`/learner/tutors/${booking.tutorId}`}
+                  href={`/learner/tutors/${booking.serviceListing.tutorProfileId}`}
                   className="block w-full text-center text-primary text-sm font-medium hover:underline"
                 >
                   View Tutor Profile

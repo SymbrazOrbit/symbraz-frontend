@@ -22,6 +22,7 @@ export type BookingStatus =
   | "completed"
   | "declined"
   | "cancelled"
+  | "no_show"
   | "disputed";
 
 export interface BookingParty {
@@ -35,6 +36,7 @@ export interface BookingListingSummary {
   title: string;
   category: string;
   deliveryMode: string;
+  tutorProfileId: string;
 }
 
 // Matches the backend's BookingDisplayResponseDto.

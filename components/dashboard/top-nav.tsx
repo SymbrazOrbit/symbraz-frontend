@@ -11,17 +11,18 @@ import {
   User,
   Menu,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getRoleLabel, type Role } from "@/lib/dashboard-items";
 import { clearAuthState } from "@/lib/auth/token-storage";
+import { RoleSwitcher } from "./role-switcher";
 
 interface TopNavProps {
   role: Role;
   userDisplayName?: string;
   userPhotoUrl?: string;
   walletBalance?: string;
-  onRoleSwitchClick?: () => void;
+  availableRoles?: Role[];
   onMenuClick?: () => void;
 }
 
@@ -30,16 +31,42 @@ export function TopNav({
   userDisplayName = "User",
   userPhotoUrl,
   walletBalance = "0.00",
-  onRoleSwitchClick,
+  availableRoles = [],
   onMenuClick,
 }: TopNavProps) {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [roleMenuOpen, setRoleMenuOpen] = useState(false);
+  const roleMenuRef = useRef<HTMLDivElement>(null);
+  const userMenuRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+
+  // Close either dropdown on outside click
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        roleMenuRef.current &&
+        !roleMenuRef.current.contains(event.target as Node)
+      ) {
+        setRoleMenuOpen(false);
+      }
+      if (
+        userMenuRef.current &&
+        !userMenuRef.current.contains(event.target as Node)
+      ) {
+        setUserMenuOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   function handleLogout() {
     clearAuthState();
     router.push("/login");
   }
+
+  const hasMultipleRoles = availableRoles.length > 1;
 
   return (
     <header className="border-b border-border bg-surface-card">
@@ -137,16 +164,38 @@ export function TopNav({
             <MessageSquare className="h-5 w-5 text-text-secondary" />
           </button>
 
-          <button
-            onClick={onRoleSwitchClick}
-            className="flex items-center gap-1 rounded-md bg-surface-bg px-2.5 py-1.5 text-xs font-medium text-text-primary transition-colors hover:bg-border"
-          >
-            <span className="inline-block h-2 w-2 rounded-full bg-primary" />
-            {getRoleLabel(role)}
-            <ChevronDown className="h-3.5 w-3.5 text-text-secondary" />
-          </button>
+          {/* Role switcher dropdown */}
+          <div className="relative" ref={roleMenuRef}>
+            <button
+              onClick={() => setRoleMenuOpen((prev) => !prev)}
+              aria-haspopup="menu"
+              aria-expanded={roleMenuOpen}
+              disabled={!hasMultipleRoles}
+              className="flex items-center gap-1 rounded-md bg-surface-bg px-2.5 py-1.5 text-xs font-medium text-text-primary transition-colors hover:bg-border disabled:cursor-default disabled:opacity-70 disabled:hover:bg-surface-bg"
+            >
+              <span className="inline-block h-2 w-2 rounded-full bg-primary" />
+              {getRoleLabel(role)}
+              {hasMultipleRoles && (
+                <ChevronDown
+                  className={`h-3.5 w-3.5 text-text-secondary transition-transform ${
+                    roleMenuOpen ? "rotate-180" : ""
+                  }`}
+                />
+              )}
+            </button>
 
-          <div className="relative">
+            {roleMenuOpen && hasMultipleRoles && (
+              <div className="absolute right-0 z-50 mt-1">
+                <RoleSwitcher
+                  currentRole={role}
+                  availableRoles={availableRoles}
+                  onSwitch={() => setRoleMenuOpen(false)}
+                />
+              </div>
+            )}
+          </div>
+
+          <div className="relative" ref={userMenuRef}>
             <button
               onClick={() => setUserMenuOpen((prev) => !prev)}
               aria-label="User menu"

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { TopNav } from "./top-nav";
 import { Sidebar } from "./sidebar";
-import { RoleSwitcher } from "./role-switcher";
 import { type Role } from "@/lib/dashboard-items";
 
 interface DashboardShellProps {
@@ -26,10 +25,6 @@ export function DashboardShell({
   children,
 }: DashboardShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [roleSwitcherOpen, setRoleSwitcherOpen] = useState(false);
-
-  // Filter out current role from switcher
-  const otherRoles = availableRoles.filter((r) => r !== role);
 
   return (
     <div className="flex h-screen flex-col bg-surface-bg">
@@ -39,7 +34,7 @@ export function DashboardShell({
         userDisplayName={userDisplayName}
         userPhotoUrl={userPhotoUrl}
         walletBalance={walletBalance}
-        onRoleSwitchClick={() => setRoleSwitcherOpen(true)}
+        availableRoles={availableRoles}
         onMenuClick={() => setSidebarOpen(!sidebarOpen)}
       />
 
@@ -60,16 +55,6 @@ export function DashboardShell({
           </div>
         </main>
       </div>
-
-      {/* Role Switcher Modal */}
-      {otherRoles.length > 0 && (
-        <RoleSwitcher
-          currentRole={role}
-          availableRoles={otherRoles}
-          isOpen={roleSwitcherOpen}
-          onClose={() => setRoleSwitcherOpen(false)}
-        />
-      )}
     </div>
   );
 }

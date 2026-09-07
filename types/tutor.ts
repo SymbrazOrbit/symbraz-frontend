@@ -1,95 +1,110 @@
-export interface TutorProfile {
+export type DeliveryMode = "virtual" | "physical" | "hybrid";
+
+export interface TutorSummary {
   id: string;
   userId: string;
   displayName: string;
-  headline: string;
-  bio: string;
   photoUrl: string | null;
-  rating: number;
-  reviewCount: number;
-  hourlyRate: number;
-  experienceYears: number;
-  subjects: string[];
+  headline: string | null;
+  yearsExperience: number;
+  country: string | null;
+}
+
+export interface ServiceListingSearchItem {
+  id: string;
+  title: string;
+  shortDescription: string;
+  category: string;
+  subcategory: string | null;
+  tags: string[];
+  price: string;
+  currency: string;
+  pricingModel: string;
+  deliveryMode: DeliveryMode;
+  engagementType: string;
   languages: string[];
-  certifications: string[];
-  availability: "flexible" | "weekdays" | "weekends";
-  country: string;
-  responseTime: string;
-  successRate: number;
-  studentsCount: number;
-  verificationStatus: "verified" | "pending" | "unverified";
-  badges: string[];
-  deliveryMode: ("virtual" | "physical" | "hybrid")[];
+  tutor: TutorSummary;
 }
 
-export interface TutorSearchResponse {
-  tutors: TutorProfile[];
+export interface ServiceListingSearchResponse {
+  items: ServiceListingSearchItem[];
   total: number;
   page: number;
   limit: number;
-  hasMore: boolean;
+  pages: number;
 }
 
-export interface TutorDetailProfile extends TutorProfile {
-  fullBio?: string;
-  education?: string;
-  teachingStyle: string;
-  successStories: string[];
-  industriesServed: string[];
-  maxStudentsPerSession: number;
-  minSessionDuration: number; // in minutes
-}
-
-export interface TutorReview {
+export interface TutorProfilePublicUser {
   id: string;
-  reviewerId: string;
-  reviewerName: string;
-  reviewerPhotoUrl: string | null;
-  rating: number;
-  title: string;
-  comment: string;
-  createdAt: string;
-  helpfulCount: number;
+  displayName: string;
+  photoUrl: string | null;
+  bio: string | null;
+  country: string | null;
+  timezone: string | null;
+  headline: string | null;
 }
 
-export interface TutorReviewsResponse {
-  reviews: TutorReview[];
-  total: number;
-  page: number;
-  limit: number;
-  averageRating: number;
-  ratingBreakdown: {
-    5: number;
-    4: number;
-    3: number;
-    2: number;
-    1: number;
-  };
-}
-
-export interface PortfolioItem {
+export interface TutorEducation {
   id: string;
-  title: string;
-  description: string;
-  imageUrl: string | null;
-  type: "project" | "certificate" | "publication" | "case-study";
-  url: string | null;
-  createdAt: string;
+  degree: string;
+  institution: string;
+  graduationDate: string | null;
 }
 
-export interface TutorAvailability {
-  date: string;
-  slots: {
-    time: string;
-    available: boolean;
-  }[];
-}
-
-export interface PricingPackage {
+export interface TutorCertification {
   id: string;
   name: string;
-  duration: number; // in minutes
-  price: number;
-  discount?: number;
-  description?: string;
+  issuer: string;
+  credentialId: string | null;
+  expiryDate: string | null;
+}
+
+export interface TutorWorkExperience {
+  id: string;
+  employer: string;
+  role: string;
+  startDate: string;
+  endDate: string | null;
+  responsibilities: string | null;
+}
+
+export interface TutorPortfolioItem {
+  id: string;
+  title: string;
+  description: string | null;
+  type: string;
+  url: string;
+  verified: boolean;
+  createdAt: string;
+}
+
+// Mirrors the backend's TutorProfilePublicResponseDto: the tutor's own
+// professional fields spread flat, plus a display-safe `user` summary.
+// This does NOT include a rating/review aggregate - there is no reviews
+// system on the backend yet, so the UI should not show star ratings here.
+export interface TutorPublicProfile {
+  id: string;
+  userId: string;
+  user: TutorProfilePublicUser;
+  headline: string | null;
+  yearsExperience: number;
+  expertiseAreas: string[];
+  industriesServed: string[];
+  education: TutorEducation[];
+  certifications: TutorCertification[];
+  workExperience: TutorWorkExperience[];
+  portfolioItems: TutorPortfolioItem[];
+  kycStatus: string;
+}
+
+export interface AvailabilitySlot {
+  startAt: string;
+  endAt: string;
+  available: boolean;
+}
+
+export interface AvailabilityResponse {
+  date: string;
+  timezone: string;
+  slots: AvailabilitySlot[];
 }

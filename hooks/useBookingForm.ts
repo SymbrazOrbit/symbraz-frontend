@@ -1,19 +1,34 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import type { BookingState } from "@/types/booking";
-import { calculateSessionCost } from "@/lib/mock-data/booking";
+import { calculateSessionCost } from "@/lib/booking-utils";
+
+interface BookingFormCore {
+  selectedDate: string | null;
+  selectedTime: string | null;
+  duration: 30 | 60 | 90;
+}
 
 export function useBookingForm(hourlyRate: number) {
-  const [state, setState] = useState<BookingState>({
+  const [core, setCore] = useState<BookingFormCore>({
     selectedDate: null,
     selectedTime: null,
     duration: 60,
-    totalCost: 0,
   });
 
+  // Derived, not stored: totalCost always tracks the current hourlyRate and
+  // duration on every render, so there's no separate state to keep in sync
+  // (hourlyRate itself arrives asynchronously once the listing loads).
+  const totalCost = useMemo(
+    () => calculateSessionCost(hourlyRate, core.duration),
+    [hourlyRate, core.duration]
+  );
+
+  const state: BookingState = { ...core, totalCost };
+
   const setSelectedDate = useCallback((date: string | null) => {
-    setState(prev => ({
+    setCore((prev) => ({
       ...prev,
       selectedDate: date,
       selectedTime: null, // Reset time when date changes
@@ -21,41 +36,19 @@ export function useBookingForm(hourlyRate: number) {
   }, []);
 
   const setSelectedTime = useCallback((time: string | null) => {
-    setState(prev => ({
-      ...prev,
-      selectedTime: time,
-    }));
+    setCore((prev) => ({ ...prev, selectedTime: time }));
   }, []);
 
   const setDuration = useCallback((duration: 30 | 60 | 90) => {
-    const totalCost = calculateSessionCost(hourlyRate, duration);
-    setState(prev => ({
-      ...prev,
-      duration,
-      totalCost,
-    }));
-  }, [hourlyRate]);
-
-  // Update total cost when hourly rate changes
-  const updateCost = useCallback(() => {
-    const totalCost = calculateSessionCost(hourlyRate, state.duration);
-    setState(prev => ({
-      ...prev,
-      totalCost,
-    }));
-  }, [hourlyRate, state.duration]);
+    setCore((prev) => ({ ...prev, duration }));
+  }, []);
 
   const isComplete = useCallback(() => {
-    return !!state.selectedDate && !!state.selectedTime && state.duration > 0;
-  }, [state.selectedDate, state.selectedTime, state.duration]);
+    return !!core.selectedDate && !!core.selectedTime && core.duration > 0;
+  }, [core.selectedDate, core.selectedTime, core.duration]);
 
   const reset = useCallback(() => {
-    setState({
-      selectedDate: null,
-      selectedTime: null,
-      duration: 60,
-      totalCost: 0,
-    });
+    setCore({ selectedDate: null, selectedTime: null, duration: 60 });
   }, []);
 
   return {
@@ -63,7 +56,6 @@ export function useBookingForm(hourlyRate: number) {
     setSelectedDate,
     setSelectedTime,
     setDuration,
-    updateCost,
     isComplete,
     reset,
   };

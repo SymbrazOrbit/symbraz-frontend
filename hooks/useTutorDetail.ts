@@ -1,68 +1,30 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import {
-  getMockTutorDetailResponse,
-  getMockReviewsResponse,
-  getMockPortfolioResponse,
-  getMockAvailabilityResponse,
-} from "@/lib/mock-data";
+import { getTutorProfile, getListingsForTutor } from "@/api/tutors";
 
-// TODO: Replace mock data functions with real API calls
-// import { getTutorProfile, getTutorReviews, getTutorPortfolio, getTutorAvailability } from "@/api/tutors";
-
-export function useTutorDetail(tutorId: string) {
+/**
+ * Fetches a tutor's public profile (education, certifications, work
+ * history, portfolio). There is no rating/review data - no reviews system
+ * exists on the backend yet.
+ */
+export function useTutorDetail(tutorProfileId: string) {
   return useQuery({
-    queryKey: ["tutor-detail", tutorId],
-    queryFn: () => {
-      const response = getMockTutorDetailResponse(tutorId);
-      return response?.data || null;
-    },
+    queryKey: ["tutor-detail", tutorProfileId],
+    queryFn: () => getTutorProfile(tutorProfileId),
     staleTime: 10 * 60 * 1000, // 10 minutes
     gcTime: 30 * 60 * 1000, // 30 minutes
-    enabled: !!tutorId,
+    enabled: !!tutorProfileId,
   });
 }
 
-export function useTutorReviews(
-  tutorId: string,
-  page: number = 1,
-  sortBy: "recent" | "highest" | "helpful" = "recent"
-) {
+/** Every published listing belonging to this tutor. */
+export function useTutorListings(tutorProfileId: string) {
   return useQuery({
-    queryKey: ["tutor-reviews", tutorId, page, sortBy],
-    queryFn: () => {
-      const response = getMockReviewsResponse(tutorId, page, 10);
-      return response.data.reviews;
-    },
+    queryKey: ["tutor-listings", tutorProfileId],
+    queryFn: () => getListingsForTutor(tutorProfileId),
     staleTime: 5 * 60 * 1000,
     gcTime: 15 * 60 * 1000,
-    enabled: !!tutorId,
-  });
-}
-
-export function useTutorPortfolio(tutorId: string) {
-  return useQuery({
-    queryKey: ["tutor-portfolio", tutorId],
-    queryFn: () => {
-      const response = getMockPortfolioResponse(tutorId);
-      return response.data.items;
-    },
-    staleTime: 10 * 60 * 1000,
-    gcTime: 30 * 60 * 1000,
-    enabled: !!tutorId,
-  });
-}
-
-export function useTutorAvailability(tutorId: string) {
-  return useQuery({
-    queryKey: ["tutor-availability", tutorId],
-    queryFn: () => {
-      const response = getMockAvailabilityResponse();
-      return response.data.availability;
-    },
-    staleTime: 2 * 60 * 1000, // 2 minutes (availability changes frequently)
-    gcTime: 10 * 60 * 1000,
-    enabled: !!tutorId,
+    enabled: !!tutorProfileId,
   });
 }

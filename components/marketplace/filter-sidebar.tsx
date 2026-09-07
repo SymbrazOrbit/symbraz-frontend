@@ -13,7 +13,15 @@ interface FilterSidebarProps {
   onClose?: () => void;
 }
 
-const SUBJECTS = [
+// These match the actual filters the search endpoint supports
+// (SearchServiceListingsQueryDto on the backend). Previously this sidebar
+// also offered rating, experience level, availability and multi-select
+// subjects/languages - none of those were ever sent to the API, they just
+// filtered the mock array client-side and quietly did nothing once real
+// data was wired in. Categories/languages here are a starting set; once
+// there's a real "list distinct categories" endpoint these can be fetched
+// instead of hardcoded.
+const CATEGORIES = [
   "Mathematics",
   "Science",
   "English",
@@ -24,19 +32,13 @@ const SUBJECTS = [
   "Languages",
 ];
 
+const DELIVERY_MODES: { value: "virtual" | "physical" | "hybrid"; label: string }[] = [
+  { value: "virtual", label: "Virtual" },
+  { value: "physical", label: "In person" },
+  { value: "hybrid", label: "Hybrid" },
+];
+
 const LANGUAGES = ["English", "Spanish", "French", "Mandarin", "German"];
-
-const EXPERIENCE_LEVELS = [
-  { value: "beginner", label: "Beginner-friendly" },
-  { value: "intermediate", label: "Intermediate" },
-  { value: "advanced", label: "Advanced" },
-];
-
-const AVAILABILITY = [
-  { value: "flexible", label: "Flexible schedule" },
-  { value: "weekdays", label: "Weekdays only" },
-  { value: "weekends", label: "Weekends only" },
-];
 
 export function FilterSidebar({
   params,
@@ -44,75 +46,23 @@ export function FilterSidebar({
   isOpen = true,
   onClose,
 }: FilterSidebarProps) {
-  const [expandedSections, setExpandedSections] = useState<
-    Record<string, boolean>
-  >({
-    rating: true,
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     price: true,
-    experience: false,
-    availability: false,
-    subjects: false,
-    languages: false,
+    category: true,
+    deliveryMode: false,
+    language: false,
   });
 
   const toggleSection = (section: string) => {
-    setExpandedSections((prev) => ({
-      ...prev,
-      [section]: !prev[section],
-    }));
+    setExpandedSections((prev) => ({ ...prev, [section]: !prev[section] }));
   };
 
   const updateParams = (newParams: Partial<MarketplaceSearchParams>) => {
-    onParamsChange({
-      ...params,
-      ...newParams,
-      page: 1, // Reset to first page when filters change
-    });
+    onParamsChange({ ...params, ...newParams, page: 1 });
   };
 
   const content = (
     <div className="space-y-6">
-      {/* Rating Filter */}
-      <div>
-        <button
-          onClick={() => toggleSection("rating")}
-          className="flex w-full items-center justify-between py-2"
-        >
-          <h3 className="font-semibold text-text-primary">Rating</h3>
-          <ChevronDown
-            className={cn(
-              "h-4 w-4 transition-transform",
-              expandedSections.rating && "rotate-180"
-            )}
-          />
-        </button>
-        {expandedSections.rating && (
-          <div className="space-y-2 pt-4">
-            {[5, 4, 3].map((rating) => (
-              <label
-                key={rating}
-                className="flex cursor-pointer items-center gap-2"
-              >
-                <input
-                  type="checkbox"
-                  checked={params.minRating === rating}
-                  onChange={(e) =>
-                    updateParams({
-                      minRating: e.target.checked ? rating : undefined,
-                    })
-                  }
-                  className="h-4 w-4 rounded border-border"
-                />
-                <span className="text-sm text-text-primary">
-                  {rating}+ stars
-                </span>
-              </label>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Price Filter */}
       <div>
         <button
           onClick={() => toggleSection("price")}
@@ -120,10 +70,7 @@ export function FilterSidebar({
         >
           <h3 className="font-semibold text-text-primary">Price</h3>
           <ChevronDown
-            className={cn(
-              "h-4 w-4 transition-transform",
-              expandedSections.price && "rotate-180"
-            )}
+            className={cn("h-4 w-4 transition-transform", expandedSections.price && "rotate-180")}
           />
         </button>
         {expandedSections.price && (
@@ -139,7 +86,7 @@ export function FilterSidebar({
                 step="10"
                 value={params.minPrice || 0}
                 onChange={(e) =>
-                  updateParams({ minPrice: parseInt(e.target.value) })
+                  updateParams({ minPrice: parseInt(e.target.value, 10) || undefined })
                 }
                 className="w-full"
               />
@@ -155,7 +102,7 @@ export function FilterSidebar({
                 step="10"
                 value={params.maxPrice || 500}
                 onChange={(e) =>
-                  updateParams({ maxPrice: parseInt(e.target.value) })
+                  updateParams({ maxPrice: parseInt(e.target.value, 10) || undefined })
                 }
                 className="w-full"
               />
@@ -164,159 +111,85 @@ export function FilterSidebar({
         )}
       </div>
 
-      {/* Experience Level Filter */}
       <div>
         <button
-          onClick={() => toggleSection("experience")}
+          onClick={() => toggleSection("category")}
           className="flex w-full items-center justify-between py-2"
         >
-          <h3 className="font-semibold text-text-primary">Experience</h3>
+          <h3 className="font-semibold text-text-primary">Category</h3>
           <ChevronDown
-            className={cn(
-              "h-4 w-4 transition-transform",
-              expandedSections.experience && "rotate-180"
-            )}
+            className={cn("h-4 w-4 transition-transform", expandedSections.category && "rotate-180")}
           />
         </button>
-        {expandedSections.experience && (
+        {expandedSections.category && (
           <div className="space-y-2 pt-4">
-            {EXPERIENCE_LEVELS.map((level) => (
-              <label
-                key={level.value}
-                className="flex cursor-pointer items-center gap-2"
-              >
+            {CATEGORIES.map((category) => (
+              <label key={category} className="flex cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"
-                  checked={params.experienceLevel === level.value}
+                  checked={params.category === category}
                   onChange={(e) =>
-                    updateParams({
-                      experienceLevel: e.target.checked
-                        ? (level.value as any)
-                        : undefined,
-                    })
+                    updateParams({ category: e.target.checked ? category : undefined })
                   }
                   className="h-4 w-4 rounded border-border"
                 />
-                <span className="text-sm text-text-primary">{level.label}</span>
+                <span className="text-sm text-text-primary">{category}</span>
               </label>
             ))}
           </div>
         )}
       </div>
 
-      {/* Availability Filter */}
       <div>
         <button
-          onClick={() => toggleSection("availability")}
+          onClick={() => toggleSection("deliveryMode")}
           className="flex w-full items-center justify-between py-2"
         >
-          <h3 className="font-semibold text-text-primary">Availability</h3>
+          <h3 className="font-semibold text-text-primary">Delivery</h3>
           <ChevronDown
             className={cn(
               "h-4 w-4 transition-transform",
-              expandedSections.availability && "rotate-180"
+              expandedSections.deliveryMode && "rotate-180"
             )}
           />
         </button>
-        {expandedSections.availability && (
+        {expandedSections.deliveryMode && (
           <div className="space-y-2 pt-4">
-            {AVAILABILITY.map((opt) => (
-              <label
-                key={opt.value}
-                className="flex cursor-pointer items-center gap-2"
-              >
+            {DELIVERY_MODES.map((mode) => (
+              <label key={mode.value} className="flex cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"
-                  checked={params.availability === opt.value}
+                  checked={params.deliveryMode === mode.value}
                   onChange={(e) =>
-                    updateParams({
-                      availability: e.target.checked ? (opt.value as any) : undefined,
-                    })
+                    updateParams({ deliveryMode: e.target.checked ? mode.value : undefined })
                   }
                   className="h-4 w-4 rounded border-border"
                 />
-                <span className="text-sm text-text-primary">{opt.label}</span>
+                <span className="text-sm text-text-primary">{mode.label}</span>
               </label>
             ))}
           </div>
         )}
       </div>
 
-      {/* Subjects Filter */}
       <div>
         <button
-          onClick={() => toggleSection("subjects")}
+          onClick={() => toggleSection("language")}
           className="flex w-full items-center justify-between py-2"
         >
-          <h3 className="font-semibold text-text-primary">Subjects</h3>
+          <h3 className="font-semibold text-text-primary">Language</h3>
           <ChevronDown
-            className={cn(
-              "h-4 w-4 transition-transform",
-              expandedSections.subjects && "rotate-180"
-            )}
+            className={cn("h-4 w-4 transition-transform", expandedSections.language && "rotate-180")}
           />
         </button>
-        {expandedSections.subjects && (
-          <div className="space-y-2 pt-4">
-            {SUBJECTS.map((subject) => (
-              <label
-                key={subject}
-                className="flex cursor-pointer items-center gap-2"
-              >
-                <input
-                  type="checkbox"
-                  checked={params.subjects?.includes(subject) || false}
-                  onChange={(e) => {
-                    const current = params.subjects || [];
-                    const updated = e.target.checked
-                      ? [...current, subject]
-                      : current.filter((s) => s !== subject);
-                    updateParams({
-                      subjects: updated.length > 0 ? updated : undefined,
-                    });
-                  }}
-                  className="h-4 w-4 rounded border-border"
-                />
-                <span className="text-sm text-text-primary">{subject}</span>
-              </label>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Languages Filter */}
-      <div>
-        <button
-          onClick={() => toggleSection("languages")}
-          className="flex w-full items-center justify-between py-2"
-        >
-          <h3 className="font-semibold text-text-primary">Languages</h3>
-          <ChevronDown
-            className={cn(
-              "h-4 w-4 transition-transform",
-              expandedSections.languages && "rotate-180"
-            )}
-          />
-        </button>
-        {expandedSections.languages && (
+        {expandedSections.language && (
           <div className="space-y-2 pt-4">
             {LANGUAGES.map((lang) => (
-              <label
-                key={lang}
-                className="flex cursor-pointer items-center gap-2"
-              >
+              <label key={lang} className="flex cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"
-                  checked={params.languages?.includes(lang) || false}
-                  onChange={(e) => {
-                    const current = params.languages || [];
-                    const updated = e.target.checked
-                      ? [...current, lang]
-                      : current.filter((l) => l !== lang);
-                    updateParams({
-                      languages: updated.length > 0 ? updated : undefined,
-                    });
-                  }}
+                  checked={params.language === lang}
+                  onChange={(e) => updateParams({ language: e.target.checked ? lang : undefined })}
                   className="h-4 w-4 rounded border-border"
                 />
                 <span className="text-sm text-text-primary">{lang}</span>
@@ -326,18 +199,15 @@ export function FilterSidebar({
         )}
       </div>
 
-      {/* Clear Filters */}
       <button
         onClick={() =>
           updateParams({
             query: "",
-            minRating: undefined,
+            category: undefined,
+            deliveryMode: undefined,
+            language: undefined,
             minPrice: undefined,
             maxPrice: undefined,
-            experienceLevel: undefined,
-            availability: undefined,
-            subjects: undefined,
-            languages: undefined,
             sortBy: "relevance",
           })
         }
@@ -350,15 +220,10 @@ export function FilterSidebar({
 
   return (
     <>
-      {/* Mobile Overlay */}
       {!isOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/50 sm:hidden"
-          onClick={onClose}
-        />
+        <div className="fixed inset-0 z-40 bg-black/50 sm:hidden" onClick={onClose} />
       )}
 
-      {/* Sidebar */}
       <motion.aside
         className={cn(
           "fixed left-0 top-16 z-50 h-[calc(100vh-64px)] w-64 border-r border-border bg-surface-card p-6 overflow-y-auto transition-transform sm:relative sm:top-0 sm:z-0 sm:translate-x-0",
@@ -367,10 +232,7 @@ export function FilterSidebar({
       >
         <div className="mb-4 flex items-center justify-between sm:hidden">
           <h2 className="font-semibold text-text-primary">Filters</h2>
-          <button
-            onClick={onClose}
-            className="text-text-secondary hover:text-text-primary"
-          >
+          <button onClick={onClose} className="text-text-secondary hover:text-text-primary">
             <X className="h-5 w-5" />
           </button>
         </div>

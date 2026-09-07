@@ -3,43 +3,60 @@
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
-import { MOCK_TUTORS } from "@/lib/mock-data/tutors";
-import { getMockAvailabilitySlots } from "@/lib/mock-data/booking";
+import { ArrowLeft, Loader2, AlertCircle } from "lucide-react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useTutorDetail, useTutorListings } from "@/hooks/useTutorDetail";
+import { getListingAvailability } from "@/api/tutors";
 import { useBookingForm } from "@/hooks/useBookingForm";
-import { useState, useMemo } from "react";
 import { TutorSummary } from "@/components/booking/tutor-summary";
 import { CalendarSelector } from "@/components/booking/calendar-selector";
 import { TimeSlotSelector } from "@/components/booking/time-slot-selector";
 import { DurationSelector } from "@/components/booking/duration-selector";
 import { BookingSummary } from "@/components/booking/booking-summary";
+import type { AvailabilitySlot } from "@/types/tutor";
 
+// The URL param here is the tutor's profile id, not a specific listing -
+// a tutor can publish several listings. This picks their first published
+// one to book against. If a tutor ever has more than one, this page should
+// grow a listing picker; out of scope for now (backend has no notion of a
+// "default" listing to pick from otherwise).
 export default function BookingPage() {
   const params = useParams();
   const tutorId = (params?.tutorId as string) || "";
   const role = "learner";
 
-  // Get tutor data
-  const tutor = tutorId ? MOCK_TUTORS[tutorId] : null;
+  const { data: tutor, isLoading: tutorLoading } = useTutorDetail(tutorId);
+  const { data: listings, isLoading: listingsLoading } = useTutorListings(tutorId);
+  const listing = listings?.[0];
 
-  // Initialize booking form state
-  const bookingForm = useBookingForm(tutor?.hourlyRate || 0);
+  const bookingForm = useBookingForm(listing ? Number(listing.price) : 0);
+  const [selectedSlot, setSelectedSlot] = useState<AvailabilitySlot | null>(null);
 
-  // Get availability slots for selected date
-  const [isLoadingSlots, setIsLoadingSlots] = useState(false);
-  const availabilitySlots = useMemo(() => {
-    if (!bookingForm.state.selectedDate) return null;
-    
-    setIsLoadingSlots(true);
-    // Simulate network delay
-    setTimeout(() => setIsLoadingSlots(false), 300);
-    
-    const response = getMockAvailabilitySlots(tutorId, bookingForm.state.selectedDate);
-    return response.data.slots;
-  }, [bookingForm.state.selectedDate, tutorId]);
+  const { data: availability, isLoading: isLoadingSlots } = useQuery({
+    queryKey: ["listing-availability", listing?.id, bookingForm.state.selectedDate, bookingForm.state.duration],
+    queryFn: () =>
+      getListingAvailability(listing!.id, bookingForm.state.selectedDate!, bookingForm.state.duration),
+    enabled: !!listing && !!bookingForm.state.selectedDate,
+  });
 
-  // Error state: tutor not found
-  if (!tutor) {
+  const handleSelectDate = (date: string | null) => {
+    bookingForm.setSelectedDate(date);
+    setSelectedSlot(null);
+  };
+
+  const isComplete =
+    !!bookingForm.state.selectedDate && !!selectedSlot && bookingForm.state.duration > 0;
+
+  if (tutorLoading || listingsLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!tutor || !listing) {
     return (
       <div className="flex min-h-screen items-center justify-center px-4">
         <motion.div
@@ -47,11 +64,14 @@ export default function BookingPage() {
           animate={{ opacity: 1, y: 0 }}
           className="text-center"
         >
+          <AlertCircle className="mx-auto mb-4 h-8 w-8 text-error" />
           <h1 className="text-2xl font-bold text-text-primary mb-4">
-            Tutor not found
+            {!tutor ? "Tutor not found" : "No bookable services"}
           </h1>
           <p className="text-text-secondary mb-6">
-            The tutor you're looking for doesn't exist.
+            {!tutor
+              ? "The tutor you're looking for doesn't exist."
+              : "This tutor doesn't have any published services to book right now."}
           </p>
           <Link
             href={`/${role}/search`}
@@ -68,12 +88,7 @@ export default function BookingPage() {
   return (
     <div className="min-h-screen bg-surface-bg py-8 px-4">
       <div className="mx-auto max-w-7xl">
-        {/* Back Link */}
-        <motion.div
-          initial={{ opacity: 0, x: -8 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="mb-8"
-        >
+        <motion.div initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} className="mb-8">
           <Link
             href={`/${role}/tutors/${tutorId}`}
             className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
@@ -83,53 +98,51 @@ export default function BookingPage() {
           </Link>
         </motion.div>
 
-        {/* Page Title */}
         <motion.h1
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           className="text-3xl font-bold text-text-primary mb-8"
         >
-          Book a Session with {tutor.displayName}
+          Book a Session with {tutor.user.displayName}
         </motion.h1>
 
-        {/* Main Layout */}
         <div className="grid gap-8 lg:grid-cols-3">
-          {/* Form Column */}
           <div className="lg:col-span-2 space-y-6">
-            <TutorSummary tutor={tutor} role={role} />
+            <TutorSummary tutor={tutor} listing={listing} role={role} />
             <CalendarSelector
               selectedDate={bookingForm.state.selectedDate}
-              onSelectDate={bookingForm.setSelectedDate}
+              onSelectDate={handleSelectDate}
             />
 
             {bookingForm.state.selectedDate && (
-              <>
-                <TimeSlotSelector
-                  slots={availabilitySlots}
-                  isLoading={isLoadingSlots}
-                  selectedTime={bookingForm.state.selectedTime}
-                  onSelectTime={bookingForm.setSelectedTime}
-                />
-              </>
+              <TimeSlotSelector
+                slots={availability?.slots}
+                isLoading={isLoadingSlots}
+                selectedStartAt={selectedSlot?.startAt ?? null}
+                onSelectSlot={setSelectedSlot}
+              />
             )}
 
             <DurationSelector
               duration={bookingForm.state.duration}
-              hourlyRate={tutor.hourlyRate}
-              onSelectDuration={bookingForm.setDuration}
+              hourlyRate={Number(listing.price)}
+              onSelectDuration={(duration) => {
+                bookingForm.setDuration(duration);
+                setSelectedSlot(null);
+              }}
             />
           </div>
 
-          {/* Summary Column */}
           <div className="lg:col-span-1">
             <BookingSummary
               tutor={tutor}
+              listing={listing}
               selectedDate={bookingForm.state.selectedDate}
-              selectedTime={bookingForm.state.selectedTime}
+              selectedSlot={selectedSlot}
               duration={bookingForm.state.duration}
               totalCost={bookingForm.state.totalCost}
               tutorId={tutorId}
-              isComplete={bookingForm.isComplete()}
+              isComplete={isComplete}
             />
           </div>
         </div>

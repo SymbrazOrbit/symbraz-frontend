@@ -1,14 +1,16 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Star, MapPin, Users, Clock, CheckCircle } from "lucide-react";
-import type { TutorDetailProfile } from "@/types/tutor";
+import { MapPin, GraduationCap, CheckCircle } from "lucide-react";
+import type { TutorPublicProfile } from "@/types/tutor";
 
 interface TutorHeroProps {
-  tutor: TutorDetailProfile;
+  tutor: TutorPublicProfile;
 }
 
 export function TutorHero({ tutor }: TutorHeroProps) {
+  const isVerified = tutor.kycStatus === "verified";
+
   return (
     <motion.div
       initial={{ opacity: 0, y: -8 }}
@@ -17,66 +19,46 @@ export function TutorHero({ tutor }: TutorHeroProps) {
       className="space-y-6"
     >
       <div className="grid gap-6 sm:grid-cols-3 lg:grid-cols-4">
-        {/* Avatar */}
         <div className="sm:col-span-1">
           <div className="relative mx-auto h-40 w-40 overflow-hidden rounded-lg bg-primary/10">
-            {tutor.photoUrl ? (
+            {tutor.user.photoUrl ? (
               <img
-                src={tutor.photoUrl}
-                alt={tutor.displayName}
+                src={tutor.user.photoUrl}
+                alt={tutor.user.displayName}
                 className="h-full w-full object-cover"
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center text-5xl font-semibold text-primary">
-                {tutor.displayName.charAt(0)}
+                {tutor.user.displayName.charAt(0)}
               </div>
             )}
           </div>
         </div>
 
-        {/* Info */}
         <div className="sm:col-span-2 lg:col-span-3 space-y-4">
           <div>
             <div className="mb-2 flex items-center gap-2">
               <h1 className="text-3xl font-bold text-text-primary">
-                {tutor.displayName}
+                {tutor.user.displayName}
               </h1>
-              {tutor.verificationStatus === "verified" && (
-                <CheckCircle className="h-6 w-6 text-success" />
-              )}
+              {isVerified && <CheckCircle className="h-6 w-6 text-success" />}
             </div>
-            <p className="text-lg text-text-secondary">{tutor.headline}</p>
+            <p className="text-lg text-text-secondary">
+              {tutor.user.headline ?? tutor.headline}
+            </p>
           </div>
 
-          {/* Rating */}
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1">
-                <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
-                <span className="text-xl font-bold text-text-primary">
-                  {tutor.rating.toFixed(1)}
-                </span>
-              </div>
-              <span className="text-sm text-text-secondary">
-                {tutor.reviewCount} reviews
-              </span>
-            </div>
-          </div>
-
-          {/* Quick Info Pills */}
           <div className="flex flex-wrap gap-3">
+            {tutor.user.country && (
+              <div className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-sm">
+                <MapPin className="h-4 w-4 text-primary" />
+                <span className="text-text-primary">{tutor.user.country}</span>
+              </div>
+            )}
             <div className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-sm">
-              <MapPin className="h-4 w-4 text-primary" />
-              <span className="text-text-primary">{tutor.country}</span>
-            </div>
-            <div className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-sm">
-              <Users className="h-4 w-4 text-primary" />
-              <span className="text-text-primary">{tutor.studentsCount} students</span>
-            </div>
-            <div className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-sm">
-              <Clock className="h-4 w-4 text-primary" />
+              <GraduationCap className="h-4 w-4 text-primary" />
               <span className="text-text-primary">
-                Responds in {tutor.responseTime}
+                {tutor.yearsExperience} years experience
               </span>
             </div>
           </div>

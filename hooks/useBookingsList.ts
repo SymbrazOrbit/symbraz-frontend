@@ -1,79 +1,80 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import type {
-  BookingWithTutor,
-  BookingTab,
-  SortOption,
-} from "@/types/booking-dashboard";
-import {
-  getMockUpcomingBookings,
-  getMockCompletedBookings,
-  getMockCancelledBookings,
-} from "@/lib/mock-data/bookings";
+import { useQuery } from "@tanstack/react-query";
+import { listMyBookings } from "@/api/bookings";
+import type { Booking, BookingStatus } from "@/types/booking";
+import type { BookingTab, SortOption } from "@/types/booking-dashboard";
+
+const TAB_STATUSES: Record<BookingTab, BookingStatus[]> = {
+  upcoming: ["pending_tutor_acceptance", "confirmed", "in_progress"],
+  completed: ["completed"],
+  // "disputed" has no clean home in a 3-tab view - it's not a normal
+  // successful completion, so it's grouped here rather than invented a
+  // fourth tab for what should be a rare state.
+  cancelled: ["cancelled", "declined", "no_show", "disputed"],
+};
 
 export function useBookingsList() {
   const [tab, setTab] = useState<BookingTab>("upcoming");
   const [sortBy, setSortBy] = useState<SortOption>("date");
   const [filterTutorId, setFilterTutorId] = useState<string | undefined>();
 
-  // Get bookings based on tab
-  const allBookings = useMemo(() => {
-    switch (tab) {
-      case "upcoming":
-        return getMockUpcomingBookings();
-      case "completed":
-        return getMockCompletedBookings();
-      case "cancelled":
-        return getMockCancelledBookings();
-      default:
-        return [];
-    }
-  }, [tab]);
+  const { data: allBookings, isLoading, isError, refetch } = useQuery({
+    queryKey: ["my-bookings"],
+    queryFn: listMyBookings,
+    staleTime: 60 * 1000,
+  });
 
-  // Filter by tutor if selected
+  const tabBookings = useMemo(() => {
+    if (!allBookings) return [];
+    const statuses = TAB_STATUSES[tab];
+    return allBookings.filter((b) => statuses.includes(b.status));
+  }, [allBookings, tab]);
+
   const filteredBookings = useMemo(() => {
-    if (!filterTutorId) return allBookings;
-    return allBookings.filter(b => b.tutorId === filterTutorId);
-  }, [allBookings, filterTutorId]);
+    if (!filterTutorId) return tabBookings;
+    return tabBookings.filter((b) => b.tutorUserId === filterTutorId);
+  }, [tabBookings, filterTutorId]);
 
-  // Sort bookings
   const sortedBookings = useMemo(() => {
     const bookings = [...filteredBookings];
 
     switch (sortBy) {
       case "date":
-        bookings.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+        bookings.sort(
+          (a, b) => new Date(a.scheduledStartAt).getTime() - new Date(b.scheduledStartAt).getTime()
+        );
         break;
       case "status":
         bookings.sort((a, b) => a.status.localeCompare(b.status));
         break;
       case "tutor":
-        bookings.sort((a, b) => a.tutorName.localeCompare(b.tutorName));
-        break;
-      default:
+        bookings.sort((a, b) => a.tutorUser.displayName.localeCompare(b.tutorUser.displayName));
         break;
     }
 
     return bookings;
   }, [filteredBookings, sortBy]);
 
-  // Get unique tutor IDs for filter
   const uniqueTutors = useMemo(() => {
     const tutorMap = new Map<string, { id: string; name: string }>();
-    allBookings.forEach(booking => {
-      if (!tutorMap.has(booking.tutorId)) {
-        tutorMap.set(booking.tutorId, {
-          id: booking.tutorId,
-          name: booking.tutorName,
+    tabBookings.forEach((booking: Booking) => {
+      if (!tutorMap.has(booking.tutorUserId)) {
+        tutorMap.set(booking.tutorUserId, {
+          id: booking.tutorUserId,
+          name: booking.tutorUser.displayName,
         });
       }
     });
     return Array.from(tutorMap.values());
-  }, [allBookings]);
+  }, [tabBookings]);
 
   return {
     bookings: sortedBookings,
+    isLoading,
+    isError,
+    refetch,
     tab,
     setTab,
     sortBy,
@@ -81,6 +82,6 @@ export function useBookingsList() {
     filterTutorId,
     setFilterTutorId,
     uniqueTutors,
-    totalCount: allBookings.length,
+    totalCount: tabBookings.length,
   };
 }

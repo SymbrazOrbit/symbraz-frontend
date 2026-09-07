@@ -1,17 +1,25 @@
-import { MarketingNav } from "@/components/marketing/marketing-nav";
-import { HeroOrbit } from "@/components/marketing/hero-orbit";
-import { RolePillars } from "@/components/marketing/role-pillars";
-import { FeatureStrip } from "@/components/marketing/feature-strip";
-import { MarketingFooter } from "@/components/marketing/marketing-footer";
+import { SiteHeader } from "@/components/landing/site-header";
+import { Hero } from "@/components/landing/hero";
+import { RoleShowcase } from "@/components/landing/role-showcase";
+import { HowItWorks } from "@/components/landing/how-it-works";
+import { WalletPreview } from "@/components/landing/wallet-preview";
+import { FeatureGrid } from "@/components/landing/feature-grid";
+import { CtaBand } from "@/components/landing/cta-band";
+import { SiteFooter } from "@/components/landing/site-footer";
 
-export default function HomePage() {
+export default function Home() {
   return (
-    <main className="min-h-screen bg-surface-bg">
-      <MarketingNav />
-      <HeroOrbit />
-      <FeatureStrip />
-      <RolePillars />
-      <MarketingFooter />
-    </main>
+    <>
+      <SiteHeader />
+      <main>
+        <Hero />
+        <RoleShowcase />
+        <HowItWorks />
+        <WalletPreview />
+        <FeatureGrid />
+        <CtaBand />
+      </main>
+      <SiteFooter />
+    </>
   );
 }

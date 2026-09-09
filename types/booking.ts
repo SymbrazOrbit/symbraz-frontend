@@ -23,11 +23,14 @@ export type BookingStatus =
   | "declined"
   | "cancelled"
   | "no_show"
-  | "disputed";
+  | "disputed"
+  | "in_progress";
 
 export interface BookingParty {
   id: string;
   displayName: string;
+  firstName?: string;
+  lastName?: string;
   photoUrl: string | null;
 }
 
@@ -39,7 +42,9 @@ export interface BookingListingSummary {
   tutorProfileId: string;
 }
 
-// Matches the backend's BookingDisplayResponseDto.
+// Matches the backend's live Booking schema exactly (confirmed from Swagger).
+// Used by GET /bookings/me, GET /bookings/:id, and every accept/decline/
+// cancel/complete/dispute action, they all return this same shape.
 export interface Booking {
   id: string;
   serviceListingId: string;
@@ -56,8 +61,12 @@ export interface Booking {
   price: string;
   currency: string;
   commissionPercent: string;
+  escrowHoldId: string;
   cancellationReason: string | null;
   completedAt: string | null;
+  learnerCompletionConfirmedAt: string | null;
+  tutorCompletionConfirmedAt: string | null;
   cancelledAt: string | null;
   createdAt: string;
+  updatedAt: string;
 }

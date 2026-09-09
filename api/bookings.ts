@@ -1,12 +1,6 @@
 import { axiosInstance } from "./axios";
+import { unwrapResponse } from "./unwrap";
 import type { Booking, CreateBookingPayload } from "@/types/booking";
-
-interface ApiEnvelope<T> {
-  success: boolean;
-  statusCode: number;
-  data: T;
-  meta: { timestamp: string };
-}
 
 /**
  * Create a booking against a published service listing. This is also the
@@ -20,47 +14,65 @@ interface ApiEnvelope<T> {
 export async function createBooking(
   payload: CreateBookingPayload
 ): Promise<Booking> {
-  const { data } = await axiosInstance.post<ApiEnvelope<Booking>>(
-    "/bookings",
-    payload
-  );
-
-  return data.data;
+  const { data } = await axiosInstance.post("/bookings", payload);
+  return unwrapResponse<Booking>(data);
 }
 
 /**
- * Backend: GET /bookings/me
+ * Confirmed live in the backend (tag: "Learning Marketplace").
+ * Returns every booking the caller is party to, as learner or tutor -
+ * callers filter client-side for the role they're viewing as.
  */
 export async function listMyBookings(): Promise<Booking[]> {
-  const { data } = await axiosInstance.get<ApiEnvelope<Booking[]>>(
-    "/bookings/me"
-  );
-
-  return data.data;
+  const { data } = await axiosInstance.get("/bookings/me");
+  return unwrapResponse<Booking[]>(data);
 }
 
-/**
- * Backend: GET /bookings/:id
- */
-export async function getBooking(bookingId: string): Promise<Booking> {
-  const { data } = await axiosInstance.get<ApiEnvelope<Booking>>(
-    `/bookings/${bookingId}`
-  );
-
-  return data.data;
+export async function getBooking(id: string): Promise<Booking> {
+  const { data } = await axiosInstance.get(`/bookings/${id}`);
+  return unwrapResponse<Booking>(data);
 }
 
-/**
- * Backend: PATCH /bookings/:id/cancel
- */
-export async function cancelBooking(
-  bookingId: string,
+export async function acceptBooking(id: string): Promise<Booking> {
+  const { data } = await axiosInstance.patch(`/bookings/${id}/accept`);
+  return unwrapResponse<Booking>(data);
+}
+
+export async function declineBooking(
+  id: string,
   reason?: string
 ): Promise<Booking> {
-  const { data } = await axiosInstance.patch<ApiEnvelope<Booking>>(
-    `/bookings/${bookingId}/cancel`,
-    { reason }
-  );
+  const { data } = await axiosInstance.patch(`/bookings/${id}/decline`, {
+    reason,
+  });
+  return unwrapResponse<Booking>(data);
+}
 
-  return data.data;
+export async function cancelBooking(
+  id: string,
+  reason?: string
+): Promise<Booking> {
+  const { data } = await axiosInstance.patch(`/bookings/${id}/cancel`, {
+    reason,
+  });
+  return unwrapResponse<Booking>(data);
+}
+
+/**
+ * Two-party confirmation: escrow only releases once both learner and
+ * tutor have called this on the same booking.
+ */
+export async function completeBooking(id: string): Promise<Booking> {
+  const { data } = await axiosInstance.patch(`/bookings/${id}/complete`);
+  return unwrapResponse<Booking>(data);
+}
+
+export async function disputeBooking(
+  id: string,
+  reason: string
+): Promise<Booking> {
+  const { data } = await axiosInstance.patch(`/bookings/${id}/dispute`, {
+    reason,
+  });
+  return unwrapResponse<Booking>(data);
 }

@@ -2,7 +2,7 @@ import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { getAccessToken, getRefreshToken, setTokens, clearAuthState } from "@/lib/auth/token-storage";
 
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://symbraz-api.onrender.com";
+  process.env.NEXT_PUBLIC_API_BASE_URL;
 
 export const axiosInstance = axios.create({
   baseURL: API_BASE_URL,
@@ -38,24 +38,23 @@ async function performTokenRefresh(): Promise<string> {
     throw new Error("No refresh token available");
   }
 
-  try {
-    const response = await axios.post<RefreshResponse>(
-      `${API_BASE_URL}/auth/refresh`,
-      { refreshToken },
-      { headers: { "Content-Type": "application/json" } }
-    );
+  const response = await axios.post<RefreshResponse>(
+    `${API_BASE_URL}/auth/refresh`,
+    { refreshToken },
+    { headers: { "Content-Type": "application/json" } }
+  );
 
-    const newAccessToken = response.data.data.accessToken;
-    const newRefreshToken = response.data.data.refreshToken;
+  const newAccessToken = response.data.data.accessToken;
+  const newRefreshToken = response.data.data.refreshToken;
 
-    setTokens(newAccessToken, newRefreshToken);
-    return newAccessToken;
-  } catch (error) {
-    clearAuthState();
-    if (typeof window !== "undefined") {
-      window.location.href = "/login";
-    }
-    throw error;
+  setTokens(newAccessToken, newRefreshToken);
+  return newAccessToken;
+}
+
+function forceLogoutRedirect() {
+  clearAuthState();
+  if (typeof window !== "undefined" && window.location.pathname !== "/login") {
+    window.location.href = "/login";
   }
 }
 
@@ -64,6 +63,7 @@ axiosInstance.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  (config as InternalAxiosRequestConfig & { _tokenAtRequestTime?: string | null })._tokenAtRequestTime = token;
   return config;
 });
 
@@ -72,6 +72,7 @@ axiosInstance.interceptors.response.use(
   async (error: AxiosError) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & {
       "X-Retry-Count"?: number;
+      _tokenAtRequestTime?: string | null;
     };
 
     if (!originalRequest) {
@@ -88,11 +89,21 @@ axiosInstance.interceptors.response.use(
     if (error.response?.status === 401) {
       const retryCount = originalRequest["X-Retry-Count"] ?? 0;
 
-      if (retryCount >= 1) {
-        clearAuthState();
-        if (typeof window !== "undefined") {
-          window.location.href = "/login";
+      // Snapshot which token this specific request was made with. If the
+      // stored token has already changed by the time this 401 comes back
+      // (e.g. a stale in-flight request from before a fresh login), this
+      // failure is stale and must not be allowed to wipe the newer,
+      // possibly-valid session that replaced it.
+      const tokenAtRequestTime =
+        originalRequest._tokenAtRequestTime ?? getAccessToken();
+      const tokenIsStillCurrent = getAccessToken() === tokenAtRequestTime;
+
+      if (retryCount >= 1 || !tokenIsStillCurrent) {
+        if (tokenIsStillCurrent) {
+          forceLogoutRedirect();
         }
+        // If the token already changed, silently drop this stale failure,
+        // the newer session is still valid and shouldn't be touched.
         return Promise.reject(error);
       }
 
@@ -110,6 +121,11 @@ axiosInstance.interceptors.response.use(
         return axiosInstance(originalRequest);
       } catch (refreshError) {
         refreshPromise = null;
+        // Only force logout if we're still the current session, a stale
+        // request's failed refresh must not log out a newer valid session.
+        if (getAccessToken() === tokenAtRequestTime) {
+          forceLogoutRedirect();
+        }
         return Promise.reject(refreshError);
       }
     }

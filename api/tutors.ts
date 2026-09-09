@@ -7,6 +7,7 @@ import type {
   AvailabilityResponse,
 } from "@/types/tutor";
 
+// Single-object responses: { success, statusCode, data: <object>, meta: { timestamp } }
 interface ApiEnvelope<T> {
   success: boolean;
   statusCode: number;
@@ -14,19 +15,37 @@ interface ApiEnvelope<T> {
   meta: { timestamp: string };
 }
 
+// List/paginated responses: { success, statusCode, data: <array>, meta: { total, page, limit, pages, ... } }
+interface PaginatedEnvelope<T> {
+  success: boolean;
+  statusCode: number;
+  data: T[];
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    pages: number;
+  };
+}
+
 /**
  * Search published, KYC-verified tutors' service listings.
  * Backend: GET /service-listings
  */
 export async function searchServiceListings(
-  params: MarketplaceSearchParams
+  params: MarketplaceSearchParams,
 ): Promise<ServiceListingSearchResponse> {
-  const { data } = await axiosInstance.get<ApiEnvelope<ServiceListingSearchResponse>>(
-    "/service-listings",
-    { params }
-  );
+  const { data } = await axiosInstance.get<
+    PaginatedEnvelope<ServiceListingSearchItem>
+  >("/service-listings", { params });
 
-  return data.data;
+  return {
+    items: data.data,
+    total: data.meta.total,
+    page: data.meta.page,
+    limit: data.meta.limit,
+    pages: data.meta.pages,
+  };
 }
 
 /**
@@ -34,11 +53,11 @@ export async function searchServiceListings(
  * Backend: GET /service-listings/:id
  */
 export async function getServiceListing(
-  listingId: string
+  listingId: string,
 ): Promise<ServiceListingSearchItem> {
-  const { data } = await axiosInstance.get<ApiEnvelope<ServiceListingSearchItem>>(
-    `/service-listings/${listingId}`
-  );
+  const { data } = await axiosInstance.get<
+    ApiEnvelope<ServiceListingSearchItem>
+  >(`/service-listings/${listingId}`);
 
   return data.data;
 }
@@ -48,16 +67,19 @@ export async function getServiceListing(
  * tutor detail page and the booking page (which needs a listing id, not
  * just a tutor id, to create a booking).
  * Backend: GET /service-listings?tutorProfileId=...
+ *
+ * This hits the same paginated search endpoint as searchServiceListings, so
+ * it has the same flat-array-plus-meta response shape - not a nested
+ * { items, total, ... } object.
  */
 export async function getListingsForTutor(
-  tutorProfileId: string
+  tutorProfileId: string,
 ): Promise<ServiceListingSearchItem[]> {
-  const { data } = await axiosInstance.get<ApiEnvelope<ServiceListingSearchResponse>>(
-    "/service-listings",
-    { params: { tutorProfileId, limit: 50 } }
-  );
+  const { data } = await axiosInstance.get<
+    PaginatedEnvelope<ServiceListingSearchItem>
+  >("/service-listings", { params: { tutorProfileId, limit: 50 } });
 
-  return data.data.items;
+  return data.data;
 }
 
 /**
@@ -67,10 +89,10 @@ export async function getListingsForTutor(
  * Backend: GET /tutor-profiles/:id/full
  */
 export async function getTutorProfile(
-  tutorProfileId: string
+  tutorProfileId: string,
 ): Promise<TutorPublicProfile> {
   const { data } = await axiosInstance.get<ApiEnvelope<TutorPublicProfile>>(
-    `/tutor-profiles/${tutorProfileId}/full`
+    `/tutor-profiles/${tutorProfileId}/full`,
   );
 
   return data.data;
@@ -84,11 +106,11 @@ export async function getTutorProfile(
 export async function getListingAvailability(
   listingId: string,
   date: string,
-  durationMinutes = 60
+  durationMinutes = 60,
 ): Promise<AvailabilityResponse> {
   const { data } = await axiosInstance.get<ApiEnvelope<AvailabilityResponse>>(
     `/service-listings/${listingId}/availability`,
-    { params: { date, durationMinutes } }
+    { params: { date, durationMinutes } },
   );
 
   return data.data;

@@ -111,13 +111,6 @@ export function LearnerDashboard({ userName }: LearnerDashboardProps) {
 
       {/* Recent Activity */}
       <RecentActivity activities={recentActivities} />
-
-      {/* Empty State - Uncomment if no activities */}
-      {/* <EmptyState 
-        title="No recent activity"
-        description="Start learning by booking a tutor session"
-        action={{ label: "Book a tutor", href: "/learner/search" }}
-      /> */}
     </div>
   );
 }

@@ -5,7 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { Menu, Loader2, AlertCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { SearchBar } from "@/components/marketplace/search-bar";
-import { FilterSidebar } from "@/components/marketplace/filter-sidebar";
+import { FilterSidebarRail } from "@/components/marketplace/filter-sidebar-rail";
+import { FilterDrawer } from "@/components/marketplace/filter-drawer";
 import { SortDropdown } from "@/components/marketplace/sort-dropdown";
 import { TutorCard } from "@/components/marketplace/tutor-card";
 import { useTutorSearch } from "@/hooks/useTutorSearch";
@@ -23,6 +24,16 @@ function LearnerSearchContent() {
 
   const { data, isLoading, isError } = useTutorSearch(params);
   const listings = data?.items ?? [];
+
+  const activeFilterCount = [
+    params.category,
+    params.deliveryMode,
+    params.language,
+    params.minPrice,
+    params.maxPrice,
+  ].filter(Boolean).length;
+
+  const hasActiveFilters = !!(params.query || activeFilterCount > 0);
 
   return (
     <div className="space-y-6 p-8">
@@ -47,11 +58,20 @@ function LearnerSearchContent() {
           >
             <Menu className="h-5 w-5" />
           </button>
+          <FilterSidebarRail
+            params={params}
+            onParamsChange={(newParams) =>
+              setParams({ ...params, ...newParams })
+            }
+            activeFilterCount={activeFilterCount}
+          />
         </div>
 
         <div className="flex items-center justify-between">
           <p className="text-sm text-text-secondary">
-            {isLoading ? "Searching..." : `Showing ${listings.length} of ${data?.total ?? 0} tutors`}
+            {isLoading
+              ? "Searching..."
+              : `Showing ${listings.length} of ${data?.total ?? 0} tutors`}
           </p>
 
           <SortDropdown
@@ -61,71 +81,75 @@ function LearnerSearchContent() {
         </div>
       </motion.div>
 
-      <div className="grid gap-8 lg:grid-cols-4">
-        <motion.div
-          initial={{ opacity: 0, x: -8 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.3 }}
-          className={`space-y-4 lg:block ${sidebarOpen ? "block" : "hidden"}`}
-        >
-          <FilterSidebar
-            params={params}
-            onParamsChange={(newParams) => setParams({ ...params, ...newParams })}
-          />
-        </motion.div>
+      <FilterDrawer
+        params={params}
+        onParamsChange={(newParams) => setParams({ ...params, ...newParams })}
+        isOpen={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+      />
 
-        <div className="lg:col-span-3">
-          {isLoading ? (
-            <div className="flex min-h-96 items-center justify-center">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            </div>
-          ) : isError ? (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
-              role="alert"
-              className="flex flex-col items-center gap-2 rounded-lg border border-error/30 bg-error/5 p-8 text-center"
-            >
-              <AlertCircle className="h-6 w-6 text-error" />
-              <p className="text-lg font-semibold text-text-primary">Couldn&apos;t load tutors</p>
-              <p className="text-text-secondary">
-                Something went wrong reaching the server. Try refreshing the page.
-              </p>
-            </motion.div>
-          ) : listings.length === 0 ? (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
-              className="rounded-lg border border-border bg-surface-card p-8 text-center"
-            >
-              <p className="mb-2 text-lg font-semibold text-text-primary">No tutors found</p>
-              <p className="text-text-secondary">
-                Try adjusting your search or filters to find more tutors
-              </p>
-            </motion.div>
-          ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {listings.map((listing, index) => (
-                <TutorCard key={listing.id} listing={listing} role="learner" delay={index * 0.05} />
-              ))}
-            </div>
-          )}
+      <div>
+        {isLoading ? (
+          <div className="flex min-h-96 items-center justify-center">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        ) : isError ? (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+            role="alert"
+            className="flex flex-col items-center gap-2 rounded-lg border border-error/30 bg-error/5 p-8 text-center"
+          >
+            <AlertCircle className="h-6 w-6 text-error" />
+            <p className="text-lg font-semibold text-text-primary">
+              Couldn&apos;t load tutors
+            </p>
+            <p className="text-text-secondary">
+              Something went wrong reaching the server. Try refreshing the page.
+            </p>
+          </motion.div>
+        ) : listings.length === 0 ? (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+            className="rounded-lg border border-border bg-surface-card p-8 text-center"
+          >
+            <p className="mb-2 text-lg font-semibold text-text-primary">
+              No tutors found
+            </p>
+            <p className="text-text-secondary">
+              {hasActiveFilters
+                ? "Try adjusting your search or filters to find more tutors"
+                : "No tutors are available yet. Check back soon."}
+            </p>
+          </motion.div>
+        ) : (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {listings.map((listing, index) => (
+              <TutorCard
+                key={listing.id}
+                listing={listing}
+                role="learner"
+                delay={index * 0.05}
+              />
+            ))}
+          </div>
+        )}
 
-          {data && listings.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.3, delay: 0.1 }}
-              className="mt-8 text-center text-sm text-text-secondary"
-            >
-              <p>
-                Page {data.page} of {data.pages}
-              </p>
-            </motion.div>
-          )}
-        </div>
+        {data && listings.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.3, delay: 0.1 }}
+            className="mt-8 text-center text-sm text-text-secondary"
+          >
+            <p>
+              Page {data.page} of {data.pages}
+            </p>
+          </motion.div>
+        )}
       </div>
     </div>
   );

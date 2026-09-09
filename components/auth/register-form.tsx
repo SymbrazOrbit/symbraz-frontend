@@ -18,6 +18,7 @@ import { Select } from "@/components/ui/select";
 import { buttonVariants } from "@/components/ui/button";
 import { PasswordField } from "./password-field";
 import { cn } from "@/lib/utils";
+import { useEffect, useRef } from "react";
 
 const COUNTRIES = [
   "Nigeria",
@@ -71,6 +72,13 @@ export function RegisterForm() {
 
   const password = watch("password");
   const mutation = useRegister();
+  const errorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (mutation.isError) {
+      errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [mutation.isError]);
 
   function onSubmit(values: RegisterFormValues) {
     if (mutation.isPending) return;
@@ -78,7 +86,8 @@ export function RegisterForm() {
   }
 
   const isDuplicateAccount =
-    axios.isAxiosError(mutation.error) && mutation.error.response?.status === 409;
+    axios.isAxiosError(mutation.error) &&
+    mutation.error.response?.status === 409;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
@@ -99,7 +108,10 @@ export function RegisterForm() {
               {isDuplicateAccount && (
                 <>
                   {" "}
-                  <Link href="/login" className="font-medium underline underline-offset-2">
+                  <Link
+                    href="/login"
+                    className="font-medium underline underline-offset-2"
+                  >
                     Log in instead?
                   </Link>
                 </>

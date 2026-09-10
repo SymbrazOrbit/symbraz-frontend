@@ -1,6 +1,7 @@
 "use client";
 
-import { Users, DollarSign, Star, Calendar, Plus, Check, X } from "lucide-react";
+import { Users, DollarSign, Star, Calendar, Plus, Check, X, ShieldAlert } from "lucide-react";
+import Link from "next/link";
 import { StatCard } from "./stat-card";
 import { WelcomeSection } from "./welcome-section";
 import { QuickActions } from "./quick-actions";
@@ -12,6 +13,7 @@ import {
   useDeclineBooking,
   useMonthlyEarnings,
 } from "@/hooks/useTutorBookings";
+import { useMyTutorProfile } from "@/hooks/useTutorKyc";
 import type { TutorBooking } from "@/types/tutor-booking";
 
 interface TutorDashboardProps {
@@ -94,6 +96,7 @@ export function TutorDashboard({ userName }: TutorDashboardProps) {
     activeStudentCount,
   } = useTutorBookings(user?.id);
   const { monthlyTotal, isLoading: earningsLoading } = useMonthlyEarnings();
+  const { data: tutorProfile } = useMyTutorProfile();
 
   // No backend endpoint yet for tutor rating/review aggregation
   const rating = null;
@@ -123,6 +126,30 @@ export function TutorDashboard({ userName }: TutorDashboardProps) {
   return (
     <div className="space-y-8">
       <WelcomeSection userName={userName} role="tutor" />
+
+      {/* KYC verification banner */}
+      {tutorProfile && tutorProfile.kycStatus !== "verified" && (
+        <div className="flex flex-col gap-3 rounded-lg border border-warning/30 bg-warning/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <ShieldAlert className="h-5 w-5 shrink-0 text-warning" />
+            <div>
+              <p className="text-sm font-medium text-text-primary">
+                Verification required
+              </p>
+              <p className="text-xs text-text-secondary">
+                You must complete identity verification before you can
+                publish listings or receive payments.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/tutor/verification"
+            className="shrink-0 rounded-md bg-warning px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-warning/90 text-center"
+          >
+            Complete verification
+          </Link>
+        </div>
+      )}
 
       {/* Stats Grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

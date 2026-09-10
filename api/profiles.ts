@@ -1,4 +1,6 @@
 import { axiosInstance } from "./axios";
+import { unwrapResponse } from "./unwrap";
+import type { TutorProfileSummary } from "@/types/kyc";
 
 export interface ProfileResponse {
   profile: unknown;
@@ -37,4 +39,14 @@ export async function createEmployerProfile(): Promise<ProfileResponse> {
   );
 
   return data.data;
+}
+
+/**
+ * Backend: GET /tutor-profiles/me
+ * Returns top-level tutor profile fields only (no nested education/certs/
+ * portfolio arrays, those have their own list endpoints).
+ */
+export async function getMyTutorProfile(): Promise<TutorProfileSummary> {
+  const { data } = await axiosInstance.get("/tutor-profiles/me");
+  return unwrapResponse<TutorProfileSummary>(data);
 }

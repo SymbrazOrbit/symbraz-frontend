@@ -5,16 +5,8 @@ import { useParams, useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
-import {
-  listingSchema,
-  STEP_FIELDS,
-  type ListingFormValues,
-} from "@/schemas/listing.schema";
-import {
-  useServiceListing,
-  useUpdateListing,
-  usePublishListing,
-} from "@/hooks/useServiceListings";
+import { listingSchema, STEP_FIELDS, type ListingFormValues } from "@/schemas/listing.schema";
+import { useServiceListing, useUpdateListing, usePublishListing } from "@/hooks/useServiceListings";
 import { getApiErrorMessage } from "@/lib/get-api-error-message";
 import { Button } from "@/components/ui/button";
 import { ProgressSteps } from "@/components/listings/progress-steps";
@@ -35,11 +27,7 @@ export default function EditListingPage() {
   const [step, setStep] = useState(1);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const {
-    data: listing,
-    isLoading: listingLoading,
-    error: loadError,
-  } = useServiceListing(listingId);
+  const { data: listing, isLoading: listingLoading, error: loadError } = useServiceListing(listingId);
   const updateListing = useUpdateListing(listingId);
   const publishListing = usePublishListing();
 
@@ -65,7 +53,7 @@ export default function EditListingPage() {
         category: listing.category,
         subcategory: listing.subcategory ?? undefined,
         tags: listing.tags ?? [],
-        difficulty: listing.difficulty,
+        difficulty: listing.difficulty ?? undefined,
         prerequisites: listing.prerequisites ?? undefined,
         engagementType: listing.engagementType,
         deliveryMode: listing.deliveryMode,
@@ -77,7 +65,7 @@ export default function EditListingPage() {
         maxStudents: listing.maxStudents,
         languages: listing.languages ?? [],
         includedResources: listing.includedResources ?? [],
-        cancellationPolicy: listing.cancellationPolicy,
+        cancellationPolicy: listing.cancellationPolicy ?? undefined,
       });
     }
   }, [listing, form]);
@@ -85,6 +73,9 @@ export default function EditListingPage() {
   async function goNext() {
     const fields = STEP_FIELDS[step];
     const isValid = await form.trigger(fields as (keyof ListingFormValues)[]);
+    console.log("EDIT PAGE - step", step, "valid?", isValid);
+    console.log("EDIT PAGE - errors:", form.formState.errors);
+    console.log("EDIT PAGE - current values:", form.getValues());
     if (!isValid) return;
     setStep((s) => Math.min(s + 1, TOTAL_STEPS));
   }
@@ -104,15 +95,9 @@ export default function EditListingPage() {
       maxStudents: Number(values.maxStudents),
       cancellationPolicy: values.cancellationPolicy
         ? {
-            freeCancellationHours: Number(
-              values.cancellationPolicy.freeCancellationHours,
-            ),
-            lateCancelFeePercent: Number(
-              values.cancellationPolicy.lateCancelFeePercent,
-            ),
-            noShowPenaltyPercent: Number(
-              values.cancellationPolicy.noShowPenaltyPercent,
-            ),
+            freeCancellationHours: Number(values.cancellationPolicy.freeCancellationHours),
+            lateCancelFeePercent: Number(values.cancellationPolicy.lateCancelFeePercent),
+            noShowPenaltyPercent: Number(values.cancellationPolicy.noShowPenaltyPercent),
           }
         : undefined,
     };
@@ -125,9 +110,7 @@ export default function EditListingPage() {
       await updateListing.mutateAsync(buildPayload(values));
       router.push(`/${role}/listings`);
     } catch (err) {
-      setSubmitError(
-        getApiErrorMessage(err, "Failed to save changes. Please try again."),
-      );
+      setSubmitError(getApiErrorMessage(err, "Failed to save changes. Please try again."));
     }
   }
 
@@ -141,13 +124,11 @@ export default function EditListingPage() {
         router.push(`/${role}/listings`);
       } catch (publishErr) {
         setSubmitError(
-          `${getApiErrorMessage(publishErr)} Your changes were saved, you can publish once resolved.`,
+          `${getApiErrorMessage(publishErr)} Your changes were saved, you can publish once resolved.`
         );
       }
     } catch (err) {
-      setSubmitError(
-        getApiErrorMessage(err, "Failed to save changes. Please try again."),
-      );
+      setSubmitError(getApiErrorMessage(err, "Failed to save changes. Please try again."));
     }
   }
 
@@ -167,10 +148,7 @@ export default function EditListingPage() {
         <p className="text-sm text-error">
           Couldn&apos;t load this listing. It may have been removed.
         </p>
-        <Button
-          className="mt-4"
-          onClick={() => router.push(`/${role}/listings`)}
-        >
+        <Button className="mt-4" onClick={() => router.push(`/${role}/listings`)}>
           Back to My Listings
         </Button>
       </div>
@@ -246,11 +224,7 @@ export default function EditListingPage() {
             </Button>
 
             {listing.status !== "published" && (
-              <Button
-                type="button"
-                onClick={handleSaveAndPublish}
-                disabled={isSubmitting}
-              >
+              <Button type="button" onClick={handleSaveAndPublish} disabled={isSubmitting}>
                 {publishListing.isPending || updateListing.isPending ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : null}

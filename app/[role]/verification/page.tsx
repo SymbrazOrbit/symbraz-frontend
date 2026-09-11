@@ -159,7 +159,7 @@ export default function VerificationPage() {
   const isFullyVerified = profile?.kycStatus === "verified";
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl my-8">
       <button
         onClick={() => router.push(`/${role}/dashboard`)}
         className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-text-secondary hover:text-text-primary"

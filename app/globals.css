@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  /* Brand */
+
   --primary: #0b117a;
   --primary-dark: #080b52;
   --primary-light: #3b42b0;
@@ -10,18 +10,15 @@
   --accent-dark: #c94f03;
   --accent-light: #ff9147;
 
-  /* Status */
   --success: #1e9e5a;
   --warning: #f7b500;
   --error: #d93636;
 
-  /* Surfaces */
   --surface-bg: #f4f5f9;
   --surface-card: #ffffff;
   --surface-raised: #ffffff;
   --border: #e2e4ec;
 
-  /* Text */
   --text-primary: #131521;
   --text-secondary: #6b7280;
   --text-on-navy: #ffffff;

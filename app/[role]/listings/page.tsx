@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Plus, BookOpen } from "lucide-react";
+import Link from "next/link";
+import { Plus, BookOpen, Pencil } from "lucide-react";
 import { useMyListings, usePublishListing, useArchiveListing } from "@/hooks/useServiceListings";
 import { getApiErrorMessage } from "@/lib/get-api-error-message";
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,7 @@ function StatusBadge({ status }: { status: ListingStatus }) {
   );
 }
 
-function ListingCard({ listing }: { listing: ServiceListing }) {
+function ListingCard({ listing, role }: { listing: ServiceListing; role: string }) {
   const publishListing = usePublishListing();
   const archiveListing = useArchiveListing();
   const [cardError, setCardError] = useState<string | null>(null);
@@ -57,6 +58,15 @@ function ListingCard({ listing }: { listing: ServiceListing }) {
         </span>
 
         <div className="flex gap-2">
+          {listing.status !== "archived" && (
+            <Link
+              href={`/${role}/listings/${listing.id}/edit`}
+              className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-xs font-medium text-text-primary transition-colors hover:bg-surface-bg"
+            >
+              <Pencil className="h-3 w-3" />
+              Edit
+            </Link>
+          )}
           {listing.status === "draft" && (
             <Button
               size="sm"
@@ -97,7 +107,7 @@ export default function MyListingsPage() {
   const { data: listings, isLoading, error } = useMyListings();
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-5xl mt-6">
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-text-primary">My Listings</h1>
@@ -146,7 +156,7 @@ export default function MyListingsPage() {
       {!isLoading && listings && listings.length > 0 && (
         <div className="grid gap-4 sm:grid-cols-2">
           {listings.map((listing) => (
-            <ListingCard key={listing.id} listing={listing} />
+            <ListingCard key={listing.id} listing={listing} role={role} />
           ))}
         </div>
       )}

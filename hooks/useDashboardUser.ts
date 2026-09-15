@@ -18,6 +18,8 @@ export interface DashboardUser {
   city?: string;
   timezone?: string;
   preferredLanguage?: string;
+  emailVerifiedAt: string | null;
+  phoneVerifiedAt: string | null;
   createdAt: string;
 }
 

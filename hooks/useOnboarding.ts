@@ -7,6 +7,7 @@ import {
   createTutorProfile,
   createEmployerProfile,
 } from "@/api/profiles";
+import { setPrimaryRole } from "@/api/auth";
 import {
   setOnboardingComplete,
   getDashboardRoute,
@@ -41,6 +42,13 @@ export function useOnboarding() {
       if (latestTokens) {
         setTokens(latestTokens.accessToken, latestTokens.refreshToken);
       }
+
+      // Record which role is primary ON THE BACKEND, not just locally.
+      // This is what future logins check to skip onboarding entirely,
+      // without it every multi-role user gets sent back here forever.
+      // First selected role wins as primary, this can be changed later
+      // from account settings.
+      await setPrimaryRole(selectedRoles[0]);
 
       return selectedRoles;
     },

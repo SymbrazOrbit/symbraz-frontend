@@ -1,8 +1,8 @@
-"use client";
+﻿"use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { submitKycDocument, listMyKycDocuments } from "@/api/kyc";
-import { getMyTutorProfile } from "@/api/profiles";
+import { submitKycDocument, listMyKycDocuments } from "@/lib/api/kyc";
+import { getMyTutorProfile } from "@/lib/api/profiles";
 import type { SubmitKycDocumentPayload } from "@/types/kyc";
 
 const KYC_DOCUMENTS_KEY = ["my-kyc-documents"];

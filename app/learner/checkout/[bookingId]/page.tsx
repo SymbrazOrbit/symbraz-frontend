@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowLeft, CheckCircle2, Loader2, AlertCircle, Clock } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { getBooking } from "@/api/bookings";
+import { getBooking } from "@/lib/api/bookings";
 
 // The backend has no separate card/bank/crypto checkout step - creating a
 // booking (on the previous page) already debits the learner's wallet balance

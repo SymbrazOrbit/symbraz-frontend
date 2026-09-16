@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -7,7 +7,7 @@ import { ArrowLeft, Loader2, AlertCircle } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTutorDetail, useTutorListings } from "@/hooks/useTutorDetail";
-import { getListingAvailability } from "@/api/tutors";
+import { getListingAvailability } from "@/lib/api/tutors";
 import { useBookingForm } from "@/hooks/useBookingForm";
 import { TutorSummary } from "@/components/booking/tutor-summary";
 import { CalendarSelector } from "@/components/booking/calendar-selector";

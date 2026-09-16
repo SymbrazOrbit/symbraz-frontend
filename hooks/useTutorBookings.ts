@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -7,8 +7,8 @@ import {
   acceptBooking,
   declineBooking,
   completeBooking,
-} from "@/api/bookings";
-import { getMyWalletBalances, getMyWalletTransactions } from "@/api/wallet";
+} from "@/lib/api/bookings";
+import { getMyWalletBalances, getMyWalletTransactions } from "@/lib/api/wallet";
 import type { TutorBooking } from "@/types/tutor-booking";
 
 const BOOKINGS_KEY = ["tutor-bookings"];

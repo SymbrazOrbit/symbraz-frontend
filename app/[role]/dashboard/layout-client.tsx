@@ -1,5 +1,4 @@
 "use client";
-
 import { useParams, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useAuthGuard } from "@/hooks/useAuthGuard";

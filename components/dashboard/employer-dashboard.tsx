@@ -6,19 +6,15 @@ import { WelcomeSection } from "./welcome-section";
 import { QuickActions } from "./quick-actions";
 import { RecentActivity } from "./recent-activity";
 import { EmptyState } from "./empty-state";
+import { useEmployerDashboardStats } from "@/hooks/useOpportunities";
 
 interface EmployerDashboardProps {
   userName: string;
 }
 
 export function EmployerDashboard({ userName }: EmployerDashboardProps) {
-  // TODO: Replace with real API data from GET /employer-profiles/me or similar
-  const stats = {
-    openPositions: 3,
-    applications: 12,
-    hired: 2,
-    hiredThisMonth: 1,
-  };
+  const { openPositions, hired, totalApplications, isLoading } =
+    useEmployerDashboardStats();
 
   // TODO: Replace with real data from GET /opportunities or /interviews
   const recentActivities = [
@@ -78,7 +74,7 @@ export function EmployerDashboard({ userName }: EmployerDashboardProps) {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           label="Open Positions"
-          value={stats.openPositions}
+          value={isLoading ? "-" : openPositions}
           icon={<Briefcase className="h-5 w-5" />}
           color="blue"
           delay={0}
@@ -86,8 +82,8 @@ export function EmployerDashboard({ userName }: EmployerDashboardProps) {
 
         <StatCard
           label="Applications"
-          value={stats.applications}
-          subtext="Waiting for review"
+          value={isLoading ? "-" : totalApplications}
+          subtext="Across all opportunities"
           icon={<FileText className="h-5 w-5" />}
           color="purple"
           delay={0.05}
@@ -95,9 +91,7 @@ export function EmployerDashboard({ userName }: EmployerDashboardProps) {
 
         <StatCard
           label="Hired"
-          value={stats.hired}
-          trend="up"
-          trendValue={`${stats.hiredThisMonth} this month`}
+          value={isLoading ? "-" : hired}
           icon={<Users className="h-5 w-5" />}
           color="green"
           delay={0.1}
@@ -105,8 +99,8 @@ export function EmployerDashboard({ userName }: EmployerDashboardProps) {
 
         <StatCard
           label="Pending Interviews"
-          value="2"
-          subtext="This week"
+          value="N/A"
+          subtext="Not available yet"
           icon={<Clock className="h-5 w-5" />}
           color="orange"
           delay={0.15}

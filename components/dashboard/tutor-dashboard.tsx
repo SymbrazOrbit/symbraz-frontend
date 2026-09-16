@@ -1,6 +1,6 @@
 "use client";
 
-import { Users, DollarSign, Star, Calendar, Plus, Check, X, ShieldAlert } from "lucide-react";
+import { Users, DollarSign, Star, Calendar, Plus, Check, X, ShieldAlert, Briefcase } from "lucide-react";
 import Link from "next/link";
 import { StatCard } from "./stat-card";
 import { WelcomeSection } from "./welcome-section";
@@ -110,16 +110,16 @@ export function TutorDashboard({ userName }: TutorDashboardProps) {
       variant: "primary" as const,
     },
     {
+      label: "Browse Opportunities",
+      description: "Find and view available consulting opportunities",
+      icon: <Briefcase className="h-5 w-5" />,
+      href: "/tutor/opportunities",
+    },
+    {
       label: "View portfolio",
       description: "Manage your portfolio and expertise",
       icon: <Users className="h-5 w-5" />,
-      href: "/tutor/portfolio",
-    },
-    {
-      label: "Analytics",
-      description: "Check your performance metrics",
-      icon: <Star className="h-5 w-5" />,
-      href: "/tutor/analytics",
+      href: "#",
     },
   ];
 

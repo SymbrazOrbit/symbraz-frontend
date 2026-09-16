@@ -52,7 +52,7 @@ const BASE_ITEMS: Record<Role, SidebarItem[]> = {
     { label: "Portfolio", href: "/tutor/portfolio", icon: Briefcase },
     { label: "Communities", href: "/tutor/communities", icon: Users },
     { label: "Wallet", href: "/tutor/wallet", icon: Wallet },
-    { label: "Analytics", href: "/tutor/analytics", icon: BarChart3 },
+    { label: "Browse Opportunities", href: "/tutor/opportunities", icon: Briefcase },
     { label: "Messages", href: "/tutor/messages", icon: MessageSquare },
     { label: "Video Meetings", href: "/tutor/meetings", icon: Video },
     { label: "Calendar", href: "/tutor/calendar", icon: Calendar },

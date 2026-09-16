@@ -1,0 +1,173 @@
+"use client";
+
+import { useMemo } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  createOpportunity,
+  updateOpportunity,
+  publishOpportunity,
+  closeOpportunity,
+  listMyOpportunities,
+  getOpportunity,
+  listProposalsForOpportunity,
+  shortlistProposal,
+  rejectProposal,
+  requestProposalRevision,
+  submitProposal,
+} from "@/api/opportunities";
+import type {
+  CreateOpportunityPayload,
+  UpdateOpportunityPayload,
+  CreateProposalPayload,
+} from "@/types/opportunity";
+
+const MY_OPPORTUNITIES_KEY = ["my-opportunities"];
+
+export function useMyOpportunities() {
+  return useQuery({
+    queryKey: MY_OPPORTUNITIES_KEY,
+    queryFn: listMyOpportunities,
+  });
+}
+
+export function useOpportunity(id: string) {
+  return useQuery({
+    queryKey: ["opportunity", id],
+    queryFn: () => getOpportunity(id),
+    enabled: !!id,
+  });
+}
+
+export function useCreateOpportunity() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: CreateOpportunityPayload) => createOpportunity(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: MY_OPPORTUNITIES_KEY });
+    },
+  });
+}
+
+export function useUpdateOpportunity(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: UpdateOpportunityPayload) => updateOpportunity(id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: MY_OPPORTUNITIES_KEY });
+      queryClient.invalidateQueries({ queryKey: ["opportunity", id] });
+    },
+  });
+}
+
+export function usePublishOpportunity() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => publishOpportunity(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: MY_OPPORTUNITIES_KEY });
+    },
+  });
+}
+
+export function useCloseOpportunity() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => closeOpportunity(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: MY_OPPORTUNITIES_KEY });
+    },
+  });
+}
+
+export function useProposalsForOpportunity(opportunityId: string) {
+  return useQuery({
+    queryKey: ["opportunity-proposals", opportunityId],
+    queryFn: () => listProposalsForOpportunity(opportunityId),
+    enabled: !!opportunityId,
+  });
+}
+
+export function useShortlistProposal(opportunityId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => shortlistProposal(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["opportunity-proposals", opportunityId] });
+    },
+  });
+}
+
+export function useRejectProposal(opportunityId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => rejectProposal(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["opportunity-proposals", opportunityId] });
+    },
+  });
+}
+
+export function useRequestProposalRevision(opportunityId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => requestProposalRevision(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["opportunity-proposals", opportunityId] });
+    },
+  });
+}
+
+/**
+ * There's no single aggregate endpoint for employer dashboard stats, so
+ * this fetches every one of the employer's opportunities, then fetches
+ * proposals for each in parallel to compute totals. Fine at MVP scale
+ * (an employer with a handful of opportunities), would need a real
+ * aggregate endpoint if opportunity counts grow large.
+ */
+export function useEmployerDashboardStats() {
+  const { data: opportunities, isLoading: opportunitiesLoading } = useMyOpportunities();
+
+  const openIds = useMemo(
+    () => (opportunities ?? []).filter((o) => o.status === "open").map((o) => o.id),
+    [opportunities]
+  );
+
+  const proposalQueries = useQuery({
+    queryKey: ["all-proposals-for-my-opportunities", opportunities?.map((o) => o.id)],
+    queryFn: async () => {
+      if (!opportunities || opportunities.length === 0) return [];
+      const results = await Promise.all(
+        opportunities.map((o) => listProposalsForOpportunity(o.id))
+      );
+      return results.flat();
+    },
+    enabled: !!opportunities,
+  });
+
+  const openPositions = openIds.length;
+  const hired = (opportunities ?? []).filter((o) => o.status === "filled").length;
+  const totalApplications = proposalQueries.data?.length ?? 0;
+
+  return {
+    openPositions,
+    hired,
+    totalApplications,
+    isLoading: opportunitiesLoading || proposalQueries.isLoading,
+    opportunities: opportunities ?? [],
+  };
+}
+
+
+export function useSubmitProposal(opportunityId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: CreateProposalPayload) =>
+      submitProposal(opportunityId, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["opportunity", opportunityId],
+      });
+    },
+  });
+}

@@ -1,4 +1,3 @@
-export const dynamic = "force-static";
-export const dynamicParams = true;
+import TutorDetailPage from "./page-client";
 
-export { default } from "./page-client";
+export default TutorDetailPage;

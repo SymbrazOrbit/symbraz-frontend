@@ -19,6 +19,7 @@ type NavItem = {
   href: string;
   icon: React.ComponentType<{ className?: string }>;
   divider?: false;
+  comingSoon?: boolean; // page not built yet - render disabled, no prefetch
 };
 
 type DividerItem = {
@@ -27,57 +28,58 @@ type DividerItem = {
 
 export type SidebarItem = NavItem | DividerItem;
 
-const BASE_ITEMS: Record<Role, SidebarItem[]> = {
-  learner: [
-    { label: "Dashboard", href: "/learner/dashboard", icon: Home },
-    { label: "My Tutors", href: "/learner/tutors", icon: Users },
-    { label: "My Bookings", href: "/learner/bookings", icon: Calendar },
-    { label: "Communities", href: "/learner/communities", icon: Users },
-    { label: "Certificates", href: "/learner/certificates", icon: BookOpen },
-    { label: "Wallet", href: "/learner/wallet", icon: Wallet },
-    { label: "Messages", href: "/learner/messages", icon: MessageSquare },
-    { label: "Video Meetings", href: "/learner/meetings", icon: Video },
-    { label: "Notifications", href: "/learner/notifications", icon: BarChart3 },
-    { label: "Calendar", href: "/learner/calendar", icon: Calendar },
-    { divider: true },
-    { label: "Settings", href: "/learner/settings", icon: Settings },
-  ],
+function buildItems(role: Role): SidebarItem[] {
+  const base = `/${role}`;
 
-  tutor: [
-    { label: "Dashboard", href: "/tutor/dashboard", icon: Home },
-    { label: "My Bookings", href: "/tutor/bookings", icon: Calendar },
-    { label: "My Students", href: "/tutor/students", icon: Users },
-    { label: "My Listings", href: "/tutor/listings", icon: BookOpen },
-    { label: "Verification", href: "/tutor/verification", icon: ShieldCheck },
-    { label: "Portfolio", href: "/tutor/portfolio", icon: Briefcase },
-    { label: "Communities", href: "/tutor/communities", icon: Users },
-    { label: "Wallet", href: "/tutor/wallet", icon: Wallet },
-    { label: "Analytics", href: "/tutor/analytics", icon: BarChart3 },
-    { label: "Messages", href: "/tutor/messages", icon: MessageSquare },
-    { label: "Video Meetings", href: "/tutor/meetings", icon: Video },
-    { label: "Calendar", href: "/tutor/calendar", icon: Calendar },
-    { divider: true },
-    { label: "Settings", href: "/tutor/settings", icon: Settings },
-  ],
+  const shared: SidebarItem[] = [
+    { label: "Dashboard", href: `${base}/dashboard`, icon: Home },
+  ];
 
-  employer: [
-    { label: "Dashboard", href: "/employer/dashboard", icon: Home },
-    { label: "Find Experts", href: "/employer/experts", icon: Users },
-    { label: "My Projects", href: "/employer/projects", icon: Briefcase },
-    { label: "Opportunities", href: "/employer/opportunities", icon: BookOpen },
-    { label: "Interviews", href: "/employer/interviews", icon: Video },
-    { label: "Contracts", href: "/employer/contracts", icon: Briefcase },
-    { label: "Wallet", href: "/employer/wallet", icon: Wallet },
-    { label: "Reports", href: "/employer/reports", icon: BarChart3 },
-    { label: "Messages", href: "/employer/messages", icon: MessageSquare },
-    { label: "Calendar", href: "/employer/calendar", icon: Calendar },
+  const roleSpecific: Record<Role, SidebarItem[]> = {
+    learner: [
+      { label: "My Tutors", href: `${base}/tutors`, icon: Users, comingSoon: true },
+      { label: "My Bookings", href: "/learner/bookings", icon: Calendar },
+      { label: "Wallet", href: `${base}/wallet`, icon: Wallet, comingSoon: true },
+      { label: "Messages", href: `${base}/messages`, icon: MessageSquare, comingSoon: true },
+      { label: "Video Meetings", href: `${base}/meetings`, icon: Video, comingSoon: true },
+      { label: "Calendar", href: `${base}/calendar`, icon: Calendar, comingSoon: true },
+    ],
+    tutor: [
+      { label: "My Bookings", href: `${base}/bookings`, icon: Calendar, comingSoon: true },
+      { label: "My Students", href: `${base}/students`, icon: Users, comingSoon: true },
+      { label: "My Listings", href: `${base}/listings`, icon: BookOpen },
+      { label: "Verification", href: `${base}/verification`, icon: ShieldCheck },
+      { label: "Portfolio", href: `${base}/portfolio`, icon: Briefcase, comingSoon: true },
+      { label: "Wallet", href: `${base}/wallet`, icon: Wallet, comingSoon: true },
+      { label: "Analytics", href: `${base}/analytics`, icon: BarChart3, comingSoon: true },
+      { label: "Messages", href: `${base}/messages`, icon: MessageSquare, comingSoon: true },
+      { label: "Video Meetings", href: `${base}/meetings`, icon: Video, comingSoon: true },
+      { label: "Calendar", href: `${base}/calendar`, icon: Calendar, comingSoon: true },
+    ],
+    employer: [
+      { label: "Find Experts", href: `${base}/experts`, icon: Users, comingSoon: true },
+      { label: "My Projects", href: `${base}/projects`, icon: Briefcase, comingSoon: true },
+      { label: "Opportunities", href: `${base}/opportunities`, icon: BookOpen, comingSoon: true },
+      { label: "Interviews", href: `${base}/interviews`, icon: Video, comingSoon: true },
+      { label: "Contracts", href: `${base}/contracts`, icon: Briefcase, comingSoon: true },
+      { label: "Wallet", href: `${base}/wallet`, icon: Wallet, comingSoon: true },
+      { label: "Reports", href: `${base}/reports`, icon: BarChart3, comingSoon: true },
+      { label: "Messages", href: `${base}/messages`, icon: MessageSquare, comingSoon: true },
+      { label: "Calendar", href: `${base}/calendar`, icon: Calendar, comingSoon: true },
+    ],
+  };
+
+  return [
+    ...shared,
+    ...roleSpecific[role],
     { divider: true },
-    { label: "Settings", href: "/employer/settings", icon: Settings },
-  ],
-};
+    { label: "Profile", href: `${base}/profile`, icon: Users },
+    { label: "Settings", href: `${base}/settings`, icon: Settings },
+  ];
+}
 
 export function getSidebarItems(role: Role): SidebarItem[] {
-  return BASE_ITEMS[role];
+  return buildItems(role);
 }
 
 export function getRoleLabel(role: Role): string {
@@ -86,7 +88,6 @@ export function getRoleLabel(role: Role): string {
     tutor: "Tutor",
     employer: "Employer",
   };
-
   return labels[role];
 }
 

@@ -62,6 +62,24 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
               }
 
               const Icon = item.icon!;
+
+              // Not built yet - render as disabled, non-navigable, non-prefetching
+              if (item.comingSoon) {
+                return (
+                  <span
+                    key={item.href}
+                    title="Coming soon"
+                    className="flex cursor-not-allowed items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-text-secondary/40"
+                  >
+                    <Icon className="h-5 w-5 shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                    <span className="ml-auto text-[10px] uppercase tracking-wide">
+                      Soon
+                    </span>
+                  </span>
+                );
+              }
+
               const active = isActive(item.href!);
 
               return (

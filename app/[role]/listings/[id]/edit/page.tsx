@@ -1,4 +1,3 @@
-export const dynamic = "force-static";
-export const dynamicParams = true;
+import EditListingPage from "./page-client";
 
-export { default } from "./page-client";
+export default EditListingPage;

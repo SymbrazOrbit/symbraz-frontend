@@ -1,5 +1,8 @@
 "use client";
 
+export const dynamic = "force-static";
+export const dynamicParams = false;
+
 import { useParams } from "next/navigation";
 import { useDashboardUser } from "@/hooks/useDashboardUser";
 import { isValidRole } from "@/lib/dashboard-items";

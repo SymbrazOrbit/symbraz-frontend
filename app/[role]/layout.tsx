@@ -1,3 +1,6 @@
+import type { ReactNode } from "react";
+import DashboardLayout from "./dashboard/layout-client";
+
 export function generateStaticParams() {
   return [
     { role: "learner" },
@@ -6,4 +9,6 @@ export function generateStaticParams() {
   ];
 }
 
-export { default } from "./dashboard/layout-client";
+export default function RoleLayout({ children }: { children: ReactNode }) {
+  return <DashboardLayout>{children}</DashboardLayout>;
+}

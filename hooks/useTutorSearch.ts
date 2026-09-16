@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { searchServiceListings } from "@/api/tutors";
+import { searchServiceListings } from "@/lib/api/tutors";
 import type { MarketplaceSearchParams } from "@/schemas/marketplace-search.schema";
 
 export function useTutorSearch(params: MarketplaceSearchParams) {

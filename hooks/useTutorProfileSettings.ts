@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getMyTutorProfileFull, updateMyTutorProfileFull } from "@/api/tutor-profile";
+import { getMyTutorProfileFull, updateMyTutorProfileFull } from "@/lib/api/tutor-profile";
 import type { UpdateTutorProfilePayload } from "@/types/tutor-profile";
 
 const TUTOR_PROFILE_FULL_KEY = ["my-tutor-profile-full"];

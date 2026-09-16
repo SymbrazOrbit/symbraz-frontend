@@ -1,8 +1,8 @@
-"use client";
+﻿"use client";
 
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { listMyBookings } from "@/api/bookings";
+import { listMyBookings } from "@/lib/api/bookings";
 import type { Booking, BookingStatus } from "@/types/booking";
 import type { BookingTab, SortOption } from "@/types/booking-dashboard";
 

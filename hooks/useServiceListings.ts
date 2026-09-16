@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -8,7 +8,7 @@ import {
   archiveServiceListing,
   getMyServiceListings,
   getServiceListing,
-} from "@/api/service-listings";
+} from "@/lib/api/service-listings";
 import type {
   CreateServiceListingPayload,
   UpdateServiceListingPayload,

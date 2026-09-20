@@ -2,11 +2,17 @@
 
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Briefcase, MapPin, Clock, DollarSign, Users, X } from "lucide-react";
-import { useOpportunity, useSubmitProposal } from "@/hooks/useOpportunities";
-import { Button } from "@/components/ui/button";
+import { ArrowLeft, Briefcase, MapPin, Clock, DollarSign, Users, X, CheckCircle2, Circle } from "lucide-react";
+import {
+  useOpportunity,
+  useSubmitProposal,
+  useRequestEmailVerification,
+  useConfirmEmailVerification,
+  useRequestPhoneVerification,
+  useConfirmPhoneVerification,
+} from "@/hooks/useOpportunities";
 import { getApiErrorMessage } from "@/lib/get-api-error-message";
-import type { Opportunity, OpportunityStatus, OpportunityType, CreateProposalPayload } from "@/types/opportunity";
+import type { Opportunity, OpportunityStatus, OpportunityType } from "@/types/opportunity";
 
 function StatusBadge({ status }: { status: OpportunityStatus }) {
   const styles: Record<OpportunityStatus, string> = {
@@ -56,7 +62,283 @@ function SkillTag({ skill }: { skill: string }) {
   );
 }
 
+// ============================================================================
+// COMBINED VERIFICATION MODAL (Email + Phone)
+// ============================================================================
+
+type VerificationStep = "email" | "phone";
+type VerificationState = "idle" | "requesting" | "confirming";
+
+interface CombinedVerificationModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onVerificationComplete: () => Promise<void>;
+}
+
+function CombinedVerificationModal({
+  isOpen,
+  onClose,
+  onVerificationComplete,
+}: CombinedVerificationModalProps) {
+  const [currentStep, setCurrentStep] = useState<VerificationStep>("email");
+  const [emailCode, setEmailCode] = useState("");
+  const [phoneCode, setPhoneCode] = useState("");
+  const [emailVerified, setEmailVerified] = useState(false);
+  const [phoneVerified, setPhoneVerified] = useState(false);
+
+  const requestEmailMutation = useRequestEmailVerification();
+  const confirmEmailMutation = useConfirmEmailVerification();
+  const requestPhoneMutation = useRequestPhoneVerification();
+  const confirmPhoneMutation = useConfirmPhoneVerification();
+
+  if (!isOpen) return null;
+
+  async function handleRequestEmailCode() {
+    try {
+      console.log("📧 Requesting email verification code...");
+      const response = await requestEmailMutation.mutateAsync();
+      const code = response.data?.code;
+      console.log("✅ Email code received:", code);
+
+      if (code) {
+        setEmailCode(code);
+        console.log("📋 Email code auto-filled, ready to confirm");
+      }
+    } catch (err) {
+      console.error("❌ Error requesting email code:", err);
+    }
+  }
+
+  async function handleConfirmEmailCode() {
+    try {
+      console.log("🔐 Confirming email code:", emailCode);
+      await confirmEmailMutation.mutateAsync({ code: emailCode });
+      console.log("✅ Email verified!");
+      setEmailVerified(true);
+      setCurrentStep("phone");
+    } catch (err) {
+      console.error("❌ Error confirming email code:", err);
+    }
+  }
+
+  async function handleRequestPhoneCode() {
+    try {
+      console.log("📱 Requesting phone verification code...");
+      const response = await requestPhoneMutation.mutateAsync();
+      const code = response.data?.code;
+      console.log("✅ Phone code received:", code);
+
+      if (code) {
+        setPhoneCode(code);
+        console.log("📋 Phone code auto-filled, ready to confirm");
+      }
+    } catch (err) {
+      console.error("❌ Error requesting phone code:", err);
+    }
+  }
+
+  async function handleConfirmPhoneCode() {
+    try {
+      console.log("🔐 Confirming phone code:", phoneCode);
+      await confirmPhoneMutation.mutateAsync({ code: phoneCode });
+      console.log("✅ Phone verified!");
+      setPhoneVerified(true);
+
+      // Both verified, now submit proposal
+      console.log("🎯 Both email and phone verified, submitting proposal...");
+      await onVerificationComplete();
+
+      // Close modal on success
+      setTimeout(() => {
+        onClose();
+      }, 1000);
+    } catch (err) {
+      console.error("❌ Error confirming phone code:", err);
+    }
+  }
+
+  const isEmailStep = currentStep === "email";
+  const isPhoneStep = currentStep === "phone";
+  const isEmailRequesting = requestEmailMutation.isPending;
+  const isEmailConfirming = confirmEmailMutation.isPending;
+  const isPhoneRequesting = requestPhoneMutation.isPending;
+  const isPhoneConfirming = confirmPhoneMutation.isPending;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+      <div className="w-full max-w-md rounded-lg bg-surface-card p-6 shadow-xl mx-4">
+        {/* Header */}
+        <div className="mb-6 flex items-center justify-between">
+          <div>
+            <h2 className="text-xl font-bold text-text-primary">Verify Your Account</h2>
+            <p className="mt-1 text-sm text-text-secondary">Email and phone verification required</p>
+          </div>
+          <button
+            onClick={onClose}
+            className="rounded-md p-2 hover:bg-surface-bg transition-colors"
+            aria-label="Close"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Progress Steps */}
+        <div className="mb-6 flex gap-4">
+          {/* Email Step */}
+          <div className="flex-1">
+            <div className="flex items-center gap-2 mb-2">
+              {emailVerified ? (
+                <CheckCircle2 className="h-5 w-5 text-success" />
+              ) : (
+                <Circle className={`h-5 w-5 ${isEmailStep ? "text-primary" : "text-border"}`} />
+              )}
+              <span
+                className={`text-sm font-medium ${
+                  emailVerified ? "text-success" : isEmailStep ? "text-primary" : "text-text-secondary"
+                }`}
+              >
+                Email
+              </span>
+            </div>
+            {emailVerified && <p className="text-xs text-success ml-7">Verified</p>}
+          </div>
+
+          {/* Phone Step */}
+          <div className="flex-1">
+            <div className="flex items-center gap-2 mb-2">
+              {phoneVerified ? (
+                <CheckCircle2 className="h-5 w-5 text-success" />
+              ) : (
+                <Circle className={`h-5 w-5 ${isPhoneStep ? "text-primary" : "text-border"}`} />
+              )}
+              <span
+                className={`text-sm font-medium ${
+                  phoneVerified ? "text-success" : isPhoneStep ? "text-primary" : "text-text-secondary"
+                }`}
+              >
+                Phone
+              </span>
+            </div>
+            {phoneVerified && <p className="text-xs text-success ml-7">Verified</p>}
+          </div>
+        </div>
+
+        {/* Email Verification Step */}
+        {isEmailStep && (
+          <div className="space-y-4 animate-in fade-in">
+            <div>
+              <label className="block text-sm font-medium text-text-primary mb-2">
+                Email Verification Code *
+              </label>
+              <input
+                type="text"
+                value={emailCode}
+                onChange={(e) => setEmailCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                placeholder="000000"
+                maxLength={6}
+                className="w-full rounded-md border border-border bg-surface-bg px-3 py-2 text-sm text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary text-center tracking-widest font-mono"
+              />
+            </div>
+
+            {confirmEmailMutation.error && (
+              <div className="rounded-md bg-error/10 px-4 py-3 text-sm text-error">
+                {getApiErrorMessage(confirmEmailMutation.error)}
+              </div>
+            )}
+
+            <div className="flex gap-3">
+              <button
+                onClick={handleRequestEmailCode}
+                disabled={isEmailRequesting || emailVerified}
+                className="flex-1 rounded-md bg-success px-4 py-2 text-sm font-medium text-white hover:bg-success-dark disabled:opacity-50 transition-colors"
+              >
+                {isEmailRequesting ? "Requesting..." : "📧 Get Code"}
+              </button>
+
+              {emailCode.length === 6 && (
+                <button
+                  onClick={handleConfirmEmailCode}
+                  disabled={isEmailConfirming}
+                  className="flex-1 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-50 transition-colors"
+                >
+                  {isEmailConfirming ? "Verifying..." : "✅ Confirm"}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Phone Verification Step */}
+        {isPhoneStep && (
+          <div className="space-y-4 animate-in fade-in">
+            <div>
+              <label className="block text-sm font-medium text-text-primary mb-2">
+                Phone Verification Code *
+              </label>
+              <input
+                type="text"
+                value={phoneCode}
+                onChange={(e) => setPhoneCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                placeholder="000000"
+                maxLength={6}
+                className="w-full rounded-md border border-border bg-surface-bg px-3 py-2 text-sm text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary text-center tracking-widest font-mono"
+              />
+            </div>
+
+            {confirmPhoneMutation.error && (
+              <div className="rounded-md bg-error/10 px-4 py-3 text-sm text-error">
+                {getApiErrorMessage(confirmPhoneMutation.error)}
+              </div>
+            )}
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => setCurrentStep("email")}
+                disabled={isPhoneRequesting || isPhoneConfirming}
+                className="flex-1 rounded-md border border-border px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-bg transition-colors disabled:opacity-50"
+              >
+                ← Back
+              </button>
+
+              <button
+                onClick={handleRequestPhoneCode}
+                disabled={isPhoneRequesting || phoneVerified}
+                className="flex-1 rounded-md bg-success px-4 py-2 text-sm font-medium text-white hover:bg-success-dark disabled:opacity-50 transition-colors"
+              >
+                {isPhoneRequesting ? "Requesting..." : "📱 Get Code"}
+              </button>
+
+              {phoneCode.length === 6 && (
+                <button
+                  onClick={handleConfirmPhoneCode}
+                  disabled={isPhoneConfirming}
+                  className="flex-1 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-50 transition-colors"
+                >
+                  {isPhoneConfirming ? "Verifying..." : "✅ Verify"}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Close Button */}
+        <div className="mt-6 text-center">
+          <button
+            onClick={onClose}
+            className="text-sm text-text-secondary hover:text-text-primary transition-colors"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
 // PROPOSAL FORM MODAL
+// ============================================================================
+
 interface ProposalFormModalProps {
   isOpen: boolean;
   opportunityId: string;
@@ -73,6 +355,7 @@ function ProposalFormModal({ isOpen, opportunityId, opportunityTitle, onClose }:
     budget: "",
   });
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [showVerification, setShowVerification] = useState(false);
 
   if (!isOpen) return null;
 
@@ -80,10 +363,29 @@ function ProposalFormModal({ isOpen, opportunityId, opportunityTitle, onClose }:
     e.preventDefault();
     setSuccessMessage(null);
 
-    try {
-      await submitProposal.mutateAsync(formData as CreateProposalPayload);
+    console.log("🖱️ Submit button clicked");
+    console.log("📝 Form submitted with data:", {
+      coverLetter: formData.coverLetter?.substring(0, 50) + "...",
+      technicalApproach: formData.technicalApproach?.substring(0, 50) + "...",
+      timeline: formData.timeline,
+      budget: formData.budget,
+    });
 
-      setSuccessMessage("Proposal submitted successfully! ✅");
+    console.log("🔐 Showing verification modal for email + phone verification");
+    setShowVerification(true);
+  }
+
+  async function handleVerificationComplete() {
+    try {
+      console.log("📤 Submitting proposal after verification...");
+      await submitProposal.mutateAsync({
+        coverLetter: formData.coverLetter,
+        technicalApproach: formData.technicalApproach,
+        timeline: formData.timeline,
+        budget: formData.budget,
+      });
+
+      setSuccessMessage("✅ Proposal submitted successfully!");
       setFormData({
         coverLetter: "",
         technicalApproach: "",
@@ -96,118 +398,141 @@ function ProposalFormModal({ isOpen, opportunityId, opportunityTitle, onClose }:
         setSuccessMessage(null);
       }, 2000);
     } catch (err) {
-      // Error shown below
+      console.error("❌ Error submitting proposal:", err);
     }
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="w-full max-w-2xl rounded-lg bg-surface-card p-6 shadow-xl mx-4">
-        <div className="mb-6 flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-bold text-text-primary">Submit Proposal</h2>
-            <p className="mt-1 text-sm text-text-secondary">{opportunityTitle}</p>
-          </div>
-          <button
-            onClick={onClose}
-            className="rounded-md p-2 hover:bg-surface-bg transition-colors"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-text-primary mb-2">
-              Cover Letter *
-            </label>
-            <textarea
-              value={formData.coverLetter}
-              onChange={(e) => setFormData({ ...formData, coverLetter: e.target.value })}
-              placeholder="Tell them why you're interested..."
-              required
-              className="w-full rounded-md border border-border bg-surface-bg px-3 py-2 text-sm text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
-              rows={4}
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-text-primary mb-2">
-              Technical Approach *
-            </label>
-            <textarea
-              value={formData.technicalApproach}
-              onChange={(e) => setFormData({ ...formData, technicalApproach: e.target.value })}
-              placeholder="Explain your approach and methodology..."
-              required
-              className="w-full rounded-md border border-border bg-surface-bg px-3 py-2 text-sm text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
-              rows={4}
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-text-primary mb-2">
-              Timeline *
-            </label>
-            <input
-              type="text"
-              value={formData.timeline}
-              onChange={(e) => setFormData({ ...formData, timeline: e.target.value })}
-              placeholder="e.g., 2 weeks, 4 months"
-              required
-              className="w-full rounded-md border border-border bg-surface-bg px-3 py-2 text-sm text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-text-primary mb-2">
-              Budget *
-            </label>
-            <input
-              type="number"
-              value={formData.budget}
-              onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-              placeholder="Your proposed budget"
-              required
-              className="w-full rounded-md border border-border bg-surface-bg px-3 py-2 text-sm text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
-            />
-          </div>
-
-          {successMessage && (
-            <div className="rounded-md bg-success/10 px-4 py-3 text-sm text-success">
-              {successMessage}
+    <>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <div className="w-full max-w-2xl rounded-lg bg-surface-card p-6 shadow-xl mx-4">
+          {/* Header */}
+          <div className="mb-6 flex items-center justify-between">
+            <div>
+              <h2 className="text-xl font-bold text-text-primary">Submit Proposal</h2>
+              <p className="mt-1 text-sm text-text-secondary">{opportunityTitle}</p>
             </div>
-          )}
-
-          {submitProposal.error && (
-            <div className="rounded-md bg-error/10 px-4 py-3 text-sm text-error">
-              {getApiErrorMessage(submitProposal.error)}
-            </div>
-          )}
-
-          <div className="flex gap-3 justify-end pt-4">
             <button
-              type="button"
               onClick={onClose}
-              disabled={submitProposal.isPending}
-              className="rounded-md border border-border px-4 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-surface-bg disabled:opacity-50"
+              className="rounded-md p-2 hover:bg-surface-bg transition-colors"
+              aria-label="Close"
             >
-              Cancel
+              <X className="h-5 w-5" />
             </button>
-            <Button
-              type="submit"
-              disabled={submitProposal.isPending}
-            >
-              Submit Proposal
-            </Button>
           </div>
-        </form>
+
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Cover Letter */}
+            <div>
+              <label className="block text-sm font-medium text-text-primary mb-2">
+                Cover Letter *
+              </label>
+              <textarea
+                value={formData.coverLetter}
+                onChange={(e) => setFormData({ ...formData, coverLetter: e.target.value })}
+                placeholder="Tell them why you're interested and what you can bring to this opportunity..."
+                required
+                className="w-full rounded-md border border-border bg-surface-bg px-3 py-2 text-sm text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
+                rows={4}
+              />
+            </div>
+
+            {/* Technical Approach */}
+            <div>
+              <label className="block text-sm font-medium text-text-primary mb-2">
+                Technical Approach *
+              </label>
+              <textarea
+                value={formData.technicalApproach}
+                onChange={(e) => setFormData({ ...formData, technicalApproach: e.target.value })}
+                placeholder="Explain your approach and methodology..."
+                required
+                className="w-full rounded-md border border-border bg-surface-bg px-3 py-2 text-sm text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
+                rows={4}
+              />
+            </div>
+
+            {/* Timeline */}
+            <div>
+              <label className="block text-sm font-medium text-text-primary mb-2">
+                Timeline *
+              </label>
+              <input
+                type="text"
+                value={formData.timeline}
+                onChange={(e) => setFormData({ ...formData, timeline: e.target.value })}
+                placeholder="e.g., 2 weeks, 4 months"
+                required
+                className="w-full rounded-md border border-border bg-surface-bg px-3 py-2 text-sm text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
+              />
+            </div>
+
+            {/* Budget */}
+            <div>
+              <label className="block text-sm font-medium text-text-primary mb-2">
+                Budget *
+              </label>
+              <input
+                type="number"
+                value={formData.budget}
+                onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
+                placeholder="Your proposed budget"
+                required
+                className="w-full rounded-md border border-border bg-surface-bg px-3 py-2 text-sm text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
+              />
+            </div>
+
+            {/* Success Message */}
+            {successMessage && (
+              <div className="rounded-md bg-success/10 px-4 py-3 text-sm text-success">
+                {successMessage}
+              </div>
+            )}
+
+            {/* Error Message */}
+            {submitProposal.error && (
+              <div className="rounded-md bg-error/10 px-4 py-3 text-sm text-error">
+                {getApiErrorMessage(submitProposal.error)}
+              </div>
+            )}
+
+            {/* Buttons */}
+            <div className="flex gap-3 justify-end pt-4">
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={submitProposal.isPending}
+                className="rounded-md border border-border px-4 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-surface-bg disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={submitProposal.isPending}
+                className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-50 transition-colors"
+              >
+                {submitProposal.isPending ? "Submitting..." : "Submit Proposal"}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
-    </div>
+
+      {/* Verification Modal */}
+      <CombinedVerificationModal
+        isOpen={showVerification}
+        onClose={() => setShowVerification(false)}
+        onVerificationComplete={handleVerificationComplete}
+      />
+    </>
   );
 }
 
+// ============================================================================
 // OPPORTUNITY DETAILS CONTENT
+// ============================================================================
+
 function OpportunityDetailsContent({ opportunity }: { opportunity: Opportunity }) {
   const params = useParams();
   const role = params.role as string;
@@ -226,6 +551,7 @@ function OpportunityDetailsContent({ opportunity }: { opportunity: Opportunity }
 
   return (
     <>
+      {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-text-primary">{opportunity.title}</h1>
         <div className="mt-3 flex items-center gap-2">
@@ -234,8 +560,11 @@ function OpportunityDetailsContent({ opportunity }: { opportunity: Opportunity }
         </div>
       </div>
 
+      {/* Main Content Grid */}
       <div className="grid gap-8 lg:grid-cols-3">
+        {/* Left Column: Details */}
         <div className="lg:col-span-2 space-y-8">
+          {/* Overview Card */}
           <div className="rounded-lg border border-border bg-surface-card p-6">
             <h2 className="mb-4 text-lg font-semibold text-text-primary">Overview</h2>
             <div className="space-y-0">
@@ -260,6 +589,7 @@ function OpportunityDetailsContent({ opportunity }: { opportunity: Opportunity }
             </div>
           </div>
 
+          {/* Description */}
           {opportunity.description && (
             <div>
               <h2 className="mb-4 text-lg font-semibold text-text-primary">Description</h2>
@@ -269,6 +599,7 @@ function OpportunityDetailsContent({ opportunity }: { opportunity: Opportunity }
             </div>
           )}
 
+          {/* Objectives */}
           {opportunity.objectives && opportunity.objectives.length > 0 && (
             <div>
               <h2 className="mb-4 text-lg font-semibold text-text-primary">Objectives</h2>
@@ -278,6 +609,7 @@ function OpportunityDetailsContent({ opportunity }: { opportunity: Opportunity }
             </div>
           )}
 
+          {/* Required Skills */}
           {opportunity.requiredSkills && opportunity.requiredSkills.length > 0 && (
             <div>
               <h2 className="mb-4 text-lg font-semibold text-text-primary">Required Skills</h2>
@@ -289,6 +621,7 @@ function OpportunityDetailsContent({ opportunity }: { opportunity: Opportunity }
             </div>
           )}
 
+          {/* Requirements */}
           {(opportunity.experienceRequirement ||
             opportunity.educationRequirement ||
             opportunity.languageRequirements) && (
@@ -309,17 +642,18 @@ function OpportunityDetailsContent({ opportunity }: { opportunity: Opportunity }
                     value={opportunity.educationRequirement}
                   />
                 )}
-                {opportunity.languageRequirements && (
+                {opportunity.languageRequirements && opportunity.languageRequirements.length > 0 && (
                   <DetailRow
                     icon={Users}
                     label="Languages"
-                    value={opportunity.languageRequirements}
+                    value={opportunity.languageRequirements.join(", ")}
                   />
                 )}
               </div>
             </div>
           )}
 
+          {/* Additional Details */}
           {(opportunity.industry || opportunity.ipOwnershipOption || opportunity.evaluationCriteria) && (
             <div className="rounded-lg border border-border bg-surface-card p-6">
               <h2 className="mb-4 text-lg font-semibold text-text-primary">Additional Details</h2>
@@ -346,10 +680,12 @@ function OpportunityDetailsContent({ opportunity }: { opportunity: Opportunity }
           )}
         </div>
 
+        {/* Right Column: Employer Sidebar */}
         <div className="lg:col-span-1">
           <div className="sticky top-6 rounded-lg border border-border bg-surface-card p-6">
             <h3 className="text-lg font-semibold text-text-primary mb-4">About the Employer</h3>
 
+            {/* Employer Avatar */}
             {opportunity.employerUser?.photoUrl && (
               <img
                 src={opportunity.employerUser.photoUrl}
@@ -358,32 +694,37 @@ function OpportunityDetailsContent({ opportunity }: { opportunity: Opportunity }
               />
             )}
 
+            {/* Employer Name */}
             <p className="font-medium text-text-primary mb-1">
               {opportunity.employerUser?.displayName}
             </p>
 
+            {/* Posted Date */}
             <p className="text-xs text-text-secondary mb-4">
               Posted {new Date(opportunity.createdAt).toLocaleDateString()}
             </p>
 
+            {/* Experts Needed */}
             <div className="mb-6 rounded-md bg-primary/10 px-3 py-2">
               <p className="text-xs font-medium text-primary uppercase">
                 {opportunity.numberOfExpertsNeeded} Expert{opportunity.numberOfExpertsNeeded > 1 ? "s" : ""} Needed
               </p>
             </div>
 
+            {/* Status */}
             <div className="mb-6">
               <p className="text-xs font-medium text-text-secondary uppercase mb-2">Status</p>
               <StatusBadge status={opportunity.status} />
             </div>
 
+            {/* Apply Button (Tutor only) */}
             {isTutor && opportunity.status === "open" && (
-              <Button
+              <button
                 onClick={() => setShowApplyModal(true)}
-                className="w-full"
+                className="w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-dark transition-colors"
               >
                 Apply Now
-              </Button>
+              </button>
             )}
 
             {isTutor && opportunity.status !== "open" && (
@@ -397,6 +738,7 @@ function OpportunityDetailsContent({ opportunity }: { opportunity: Opportunity }
         </div>
       </div>
 
+      {/* Apply Modal */}
       <ProposalFormModal
         isOpen={showApplyModal}
         opportunityId={opportunity.id}
@@ -407,7 +749,10 @@ function OpportunityDetailsContent({ opportunity }: { opportunity: Opportunity }
   );
 }
 
+// ============================================================================
 // PAGE COMPONENT
+// ============================================================================
+
 export default function OpportunityDetailsPage() {
   const params = useParams();
   const router = useRouter();
@@ -417,6 +762,7 @@ export default function OpportunityDetailsPage() {
 
   return (
     <div className="mx-auto mt-6 mb-10 max-w-5xl px-4">
+      {/* Back Button */}
       <button
         onClick={() => router.back()}
         className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors"

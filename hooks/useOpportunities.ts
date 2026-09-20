@@ -14,11 +14,16 @@ import {
   rejectProposal,
   requestProposalRevision,
   submitProposal,
+  requestEmailVerification,
+  confirmEmailVerification,
+  requestPhoneVerification,
+  confirmPhoneVerification,
 } from "@/api/opportunities";
 import type {
   CreateOpportunityPayload,
   UpdateOpportunityPayload,
   CreateProposalPayload,
+  VerifyCodePayload,
 } from "@/types/opportunity";
 
 const MY_OPPORTUNITIES_KEY = ["my-opportunities"];
@@ -157,7 +162,6 @@ export function useEmployerDashboardStats() {
   };
 }
 
-
 export function useSubmitProposal(opportunityId: string) {
   const queryClient = useQueryClient();
 
@@ -169,5 +173,33 @@ export function useSubmitProposal(opportunityId: string) {
         queryKey: ["opportunity", opportunityId],
       });
     },
+  });
+}
+
+/** Email Verification - Request code */
+export function useRequestEmailVerification() {
+  return useMutation({
+    mutationFn: () => requestEmailVerification(),
+  });
+}
+
+/** Email Verification - Confirm code */
+export function useConfirmEmailVerification() {
+  return useMutation({
+    mutationFn: (payload: VerifyCodePayload) => confirmEmailVerification(payload),
+  });
+}
+
+/** Phone Verification - Request code */
+export function useRequestPhoneVerification() {
+  return useMutation({
+    mutationFn: () => requestPhoneVerification(),
+  });
+}
+
+/** Phone Verification - Confirm code */
+export function useConfirmPhoneVerification() {
+  return useMutation({
+    mutationFn: (payload: VerifyCodePayload) => confirmPhoneVerification(payload),
   });
 }

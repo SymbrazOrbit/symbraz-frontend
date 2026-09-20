@@ -8,7 +8,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="font-sans antialiased bg-surface-bg text-text-primary">
+      <body className="font-sans antialiased bg-surface-bg text-text-primary" suppressHydrationWarning={true}>
         <RootProviders>{children}</RootProviders>
       </body>
     </html>

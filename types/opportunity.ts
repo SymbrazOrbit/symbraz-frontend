@@ -133,3 +133,7 @@ export interface CreateProposalPayload {
   budget: string;
   portfolioRefs?: string[];
 }
+
+export interface VerifyCodePayload {
+  code: string;
+}

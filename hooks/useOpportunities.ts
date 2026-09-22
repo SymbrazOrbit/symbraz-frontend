@@ -176,6 +176,22 @@ export function useSubmitProposal(opportunityId: string) {
   });
 }
 
+// hooks/useOpportunities.ts (add this function)
+
+export function useProposalsMe() {
+  return useQuery({
+    queryKey: ["proposals-me"],
+    queryFn: async () => {
+      const apiBase = process.env.NEXT_PUBLIC_API_BASE || "https://symbraz-api.onrender.com";
+      const response = await fetch(`${apiBase}/proposals/me`, {
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("Failed to fetch proposals");
+      return response.json();
+    },
+  });
+}
+
 /** Email Verification - Request code */
 export function useRequestEmailVerification() {
   return useMutation({

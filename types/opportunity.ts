@@ -131,6 +131,7 @@ export interface CreateProposalPayload {
   technicalApproach: string;
   timeline: string;
   budget: string;
+  proposedMilestones: ProposedMilestone[];
   portfolioRefs?: string[];
 }
 

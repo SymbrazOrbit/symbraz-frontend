@@ -1,9 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { Plus, Briefcase, Users, Pencil, ArrowRight, DollarSign, Calendar } from "lucide-react";
+import {
+  Plus,
+  Briefcase,
+  Users,
+  Pencil,
+  ArrowRight,
+  DollarSign,
+  Calendar,
+  Search,
+  X,
+  ChevronDown,
+} from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import {
   useMyOpportunities,
@@ -14,6 +25,25 @@ import { searchOpportunities } from "@/api/opportunities";
 import { getApiErrorMessage } from "@/lib/get-api-error-message";
 import { Button } from "@/components/ui/button";
 import type { Opportunity, OpportunityStatus } from "@/types/opportunity";
+
+// ============================================================================
+// TYPES
+// ============================================================================
+
+interface TutorFilters {
+  searchQuery: string;
+  type: string[];
+  budgetMin: number | null;
+  budgetMax: number | null;
+  remoteType: string[];
+  location: string[];
+  experienceLevel: string[];
+  sortBy: "recent" | "budget" | "deadline";
+}
+
+// ============================================================================
+// STATUS BADGE
+// ============================================================================
 
 function StatusBadge({ status }: { status: OpportunityStatus }) {
   const styles: Record<OpportunityStatus, string> = {
@@ -35,15 +65,14 @@ function StatusBadge({ status }: { status: OpportunityStatus }) {
 // ============================================================================
 
 function TutorOpportunityCard({ opportunity, role }: { opportunity: Opportunity; role: string }) {
-  const budgetRange = opportunity.budgetMin && opportunity.budgetMax
-    ? `${opportunity.currency} ${opportunity.budgetMin} - ${opportunity.budgetMax}`
-    : opportunity.budgetMin
-    ? `${opportunity.currency} ${opportunity.budgetMin}+`
-    : null;
+  const budgetRange =
+    opportunity.budgetMin && opportunity.budgetMax
+      ? `${opportunity.currency} ${opportunity.budgetMin} - ${opportunity.budgetMax}`
+      : opportunity.budgetMin
+      ? `${opportunity.currency} ${opportunity.budgetMin}+`
+      : null;
 
-  const deadline = opportunity.deadline
-    ? new Date(opportunity.deadline).toLocaleDateString()
-    : null;
+  const deadline = opportunity.deadline ? new Date(opportunity.deadline).toLocaleDateString() : null;
 
   return (
     <div className="rounded-lg border border-border bg-surface-card p-5 hover:border-primary/50 transition-colors">
@@ -56,9 +85,7 @@ function TutorOpportunityCard({ opportunity, role }: { opportunity: Opportunity;
         </div>
       </div>
 
-      <p className="text-sm text-text-primary line-clamp-2 mb-4">
-        {opportunity.description}
-      </p>
+      <p className="text-sm text-text-primary line-clamp-2 mb-4">{opportunity.description}</p>
 
       <div className="space-y-2 mb-4 text-sm text-text-secondary">
         {budgetRange && (
@@ -73,6 +100,10 @@ function TutorOpportunityCard({ opportunity, role }: { opportunity: Opportunity;
             Deadline: {deadline}
           </div>
         )}
+        <div className="flex items-center gap-2">
+          <Briefcase className="h-4 w-4" />
+          {opportunity.type.replace("_", " ")}
+        </div>
       </div>
 
       <Link
@@ -118,9 +149,7 @@ function EmployerOpportunityCard({ opportunity, role }: { opportunity: Opportuni
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="font-semibold text-text-primary">{opportunity.title}</h3>
-          <p className="mt-1 text-sm text-text-secondary line-clamp-2">
-            {opportunity.description}
-          </p>
+          <p className="mt-1 text-sm text-text-secondary line-clamp-2">{opportunity.description}</p>
         </div>
         <StatusBadge status={opportunity.status} />
       </div>
@@ -175,11 +204,225 @@ function EmployerOpportunityCard({ opportunity, role }: { opportunity: Opportuni
       </div>
 
       {cardError && (
-        <p className="mt-3 rounded-md bg-error/10 px-3 py-2 text-xs text-error">
-          {cardError}
-        </p>
+        <p className="mt-3 rounded-md bg-error/10 px-3 py-2 text-xs text-error">{cardError}</p>
       )}
     </div>
+  );
+}
+
+// ============================================================================
+// DESKTOP FILTER SIDEBAR (No Fixed Positioning)
+// ============================================================================
+
+function DesktopFilterPanel({
+  filters,
+  setFilters,
+}: {
+  filters: TutorFilters;
+  setFilters: (f: TutorFilters) => void;
+}) {
+  const opportunityTypes = ["full_time", "part_time", "contract", "freelance", "consulting", "mentorship"];
+  const remoteTypes = ["fully_remote", "hybrid", "on_site"];
+  const experienceLevels = ["junior", "mid", "senior"];
+  const countries = ["United States", "Canada", "United Kingdom", "Nigeria", "Kenya", "India", "Australia"];
+
+  const toggleArrayFilter = (key: keyof TutorFilters, value: string) => {
+    const current = filters[key] as string[];
+    if (current.includes(value)) {
+      setFilters({ ...filters, [key]: current.filter((v) => v !== value) });
+    } else {
+      setFilters({ ...filters, [key]: [...current, value] });
+    }
+  };
+
+  const hasActiveFilters =
+    filters.searchQuery ||
+    filters.type.length > 0 ||
+    filters.budgetMin !== null ||
+    filters.budgetMax !== null ||
+    filters.remoteType.length > 0 ||
+    filters.location.length > 0 ||
+    filters.experienceLevel.length > 0;
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h3 className="mb-4 font-semibold text-text-primary">Filters</h3>
+
+        {hasActiveFilters && (
+          <button
+            onClick={() =>
+              setFilters({
+                searchQuery: "",
+                type: [],
+                budgetMin: null,
+                budgetMax: null,
+                remoteType: [],
+                location: [],
+                experienceLevel: [],
+                sortBy: "recent",
+              })
+            }
+            className="mb-4 text-xs font-medium text-primary hover:text-primary-dark"
+          >
+            Clear all filters
+          </button>
+        )}
+      </div>
+
+      {/* Opportunity Type */}
+      <div>
+        <h4 className="mb-3 text-sm font-medium text-text-primary">Type</h4>
+        <div className="space-y-2">
+          {opportunityTypes.map((type) => (
+            <label key={type} className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={filters.type.includes(type)}
+                onChange={() => toggleArrayFilter("type", type)}
+                className="h-4 w-4 rounded border-border"
+              />
+              <span className="text-sm text-text-secondary">
+                {type.replace("_", " ").charAt(0).toUpperCase() + type.replace("_", " ").slice(1)}
+              </span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {/* Remote Type */}
+      <div>
+        <h4 className="mb-3 text-sm font-medium text-text-primary">Remote Type</h4>
+        <div className="space-y-2">
+          {remoteTypes.map((type) => (
+            <label key={type} className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={filters.remoteType.includes(type)}
+                onChange={() => toggleArrayFilter("remoteType", type)}
+                className="h-4 w-4 rounded border-border"
+              />
+              <span className="text-sm text-text-secondary">
+                {type === "fully_remote"
+                  ? "Fully Remote"
+                  : type === "on_site"
+                  ? "On-site"
+                  : "Hybrid"}
+              </span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {/* Budget Range */}
+      <div>
+        <h4 className="mb-3 text-sm font-medium text-text-primary">Budget Range</h4>
+        <div className="space-y-2">
+          <input
+            type="number"
+            placeholder="Min budget"
+            value={filters.budgetMin ?? ""}
+            onChange={(e) =>
+              setFilters({
+                ...filters,
+                budgetMin: e.target.value ? parseInt(e.target.value) : null,
+              })
+            }
+            className="w-full rounded-md border border-border bg-surface-bg px-3 py-2 text-sm text-text-primary placeholder-text-secondary"
+          />
+          <input
+            type="number"
+            placeholder="Max budget"
+            value={filters.budgetMax ?? ""}
+            onChange={(e) =>
+              setFilters({
+                ...filters,
+                budgetMax: e.target.value ? parseInt(e.target.value) : null,
+              })
+            }
+            className="w-full rounded-md border border-border bg-surface-bg px-3 py-2 text-sm text-text-primary placeholder-text-secondary"
+          />
+        </div>
+      </div>
+
+      {/* Location */}
+      <div>
+        <h4 className="mb-3 text-sm font-medium text-text-primary">Location</h4>
+        <div className="space-y-2">
+          {countries.map((country) => (
+            <label key={country} className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={filters.location.includes(country)}
+                onChange={() => toggleArrayFilter("location", country)}
+                className="h-4 w-4 rounded border-border"
+              />
+              <span className="text-sm text-text-secondary">{country}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {/* Experience Level */}
+      <div>
+        <h4 className="mb-3 text-sm font-medium text-text-primary">Experience Level</h4>
+        <div className="space-y-2">
+          {experienceLevels.map((level) => (
+            <label key={level} className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={filters.experienceLevel.includes(level)}
+                onChange={() => toggleArrayFilter("experienceLevel", level)}
+                className="h-4 w-4 rounded border-border"
+              />
+              <span className="text-sm text-text-secondary">
+                {level.charAt(0).toUpperCase() + level.slice(1)}
+              </span>
+            </label>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// MOBILE FILTER DRAWER
+// ============================================================================
+
+function MobileFilterPanel({
+  filters,
+  setFilters,
+  isOpen,
+  onClose,
+}: {
+  filters: TutorFilters;
+  setFilters: (f: TutorFilters) => void;
+  isOpen: boolean;
+  onClose: () => void;
+}) {
+  if (!isOpen) return null;
+
+  return (
+    <>
+      {/* Overlay */}
+      <div
+        className="fixed inset-0 z-40 bg-black/50"
+        onClick={onClose}
+      />
+
+      {/* Drawer */}
+      <div className="fixed left-0 top-0 z-50 h-full w-64 overflow-y-auto bg-surface-card p-6">
+        <button
+          onClick={onClose}
+          className="mb-6 inline-flex text-text-secondary hover:text-text-primary"
+        >
+          <X className="h-5 w-5" />
+        </button>
+
+        <DesktopFilterPanel filters={filters} setFilters={setFilters} />
+      </div>
+    </>
   );
 }
 
@@ -192,6 +435,18 @@ export default function OpportunitiesPage() {
   const router = useRouter();
   const role = params.role as string;
 
+  const [showFilters, setShowFilters] = useState(false);
+  const [filters, setFilters] = useState<TutorFilters>({
+    searchQuery: "",
+    type: [],
+    budgetMin: null,
+    budgetMax: null,
+    remoteType: [],
+    location: [],
+    experienceLevel: [],
+    sortBy: "recent",
+  });
+
   // Tutor: Fetch all open opportunities
   const tutorQuery = useQuery({
     queryKey: ["opportunities-browse"],
@@ -203,12 +458,89 @@ export default function OpportunitiesPage() {
   const employerQuery = useMyOpportunities();
 
   const isTutor = role === "tutor";
-  const { data: opportunities, isLoading, error } =
-    isTutor ? tutorQuery : employerQuery;
+  const { data: opportunities, isLoading, error } = isTutor ? tutorQuery : employerQuery;
+
+  // Filter and sort opportunities (for tutors only)
+  const filteredOpportunities = useMemo(() => {
+    if (!isTutor || !opportunities) return opportunities || [];
+
+    let results = opportunities;
+
+    // Search
+    if (filters.searchQuery) {
+      const query = filters.searchQuery.toLowerCase();
+      results = results.filter(
+        (opp) =>
+          opp.title.toLowerCase().includes(query) ||
+          opp.description.toLowerCase().includes(query) ||
+          (opp.requiredSkills && Array.isArray(opp.requiredSkills) && 
+            opp.requiredSkills.some((s: string) => s.toLowerCase().includes(query)))
+      );
+    }
+
+    // Type filter
+    if (filters.type.length > 0) {
+      results = results.filter((opp) => filters.type.includes(opp.type));
+    }
+
+    // Budget filter - convert strings to numbers
+    if (filters.budgetMin !== null) {
+      results = results.filter((opp) => {
+        const oppMax = typeof opp.budgetMax === "string" ? parseInt(opp.budgetMax) : (opp.budgetMax || 0);
+        return oppMax >= filters.budgetMin!;
+      });
+    }
+    if (filters.budgetMax !== null) {
+      results = results.filter((opp) => {
+        const oppMin = typeof opp.budgetMin === "string" ? parseInt(opp.budgetMin) : (opp.budgetMin || 0);
+        return oppMin <= filters.budgetMax!;
+      });
+    }
+
+    // Remote type filter
+    if (filters.remoteType.length > 0) {
+      results = results.filter((opp) => opp.remoteType && filters.remoteType.includes(opp.remoteType));
+    }
+
+    // Location filter
+    if (filters.location.length > 0) {
+      results = results.filter((opp) => opp.location && filters.location.includes(opp.location));
+    }
+
+    // Sorting
+    if (filters.sortBy === "budget") {
+      results = [...results].sort((a, b) => {
+        const aMax = typeof a.budgetMax === "string" ? parseInt(a.budgetMax) : (a.budgetMax || 0);
+        const bMax = typeof b.budgetMax === "string" ? parseInt(b.budgetMax) : (b.budgetMax || 0);
+        return bMax - aMax;
+      });
+    } else if (filters.sortBy === "deadline") {
+      results = [...results].sort((a, b) => {
+        const dateA = a.deadline ? new Date(a.deadline).getTime() : Infinity;
+        const dateB = b.deadline ? new Date(b.deadline).getTime() : Infinity;
+        return dateA - dateB;
+      });
+    } else {
+      // Recent (default)
+      results = [...results].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    }
+
+    return results;
+  }, [opportunities, filters, isTutor]);
+
+  const activeFilterCount =
+    filters.type.length +
+    filters.remoteType.length +
+    filters.location.length +
+    filters.experienceLevel.length +
+    (filters.budgetMin !== null ? 1 : 0) +
+    (filters.budgetMax !== null ? 1 : 0) +
+    (filters.searchQuery ? 1 : 0);
 
   return (
-    <div className="mx-auto mt-6 mb-10 max-w-5xl">
-      <div className="mb-6 flex items-center justify-between">
+    <div className="mx-auto mb-10 max-w-7xl px-4">
+      {/* Header */}
+      <div className="mb-6 flex items-center justify-between pt-6">
         <div>
           {isTutor ? (
             <>
@@ -235,50 +567,148 @@ export default function OpportunitiesPage() {
         )}
       </div>
 
-      {isLoading && (
-        <div className="flex items-center justify-center py-16">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-border border-t-primary" />
+      {/* Search Bar (Tutor Only) */}
+      {isTutor && (
+        <div className="mb-6 flex gap-3">
+          <div className="flex-1 relative">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary" />
+            <input
+              type="text"
+              placeholder="Search by title, skills, company..."
+              value={filters.searchQuery}
+              onChange={(e) => setFilters({ ...filters, searchQuery: e.target.value })}
+              className="w-full rounded-md border border-border bg-surface-bg pl-10 pr-4 py-2.5 text-sm text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
+            />
+          </div>
+
+          {/* Filter Toggle (Mobile) */}
+          <button
+            onClick={() => setShowFilters(!showFilters)}
+            className="inline-flex md:hidden items-center gap-2 rounded-md border border-border px-3 py-2.5 text-sm font-medium text-text-primary hover:bg-surface-bg transition-colors"
+          >
+            <ChevronDown className="h-4 w-4" />
+            {activeFilterCount > 0 && (
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-white font-bold">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+
+          {/* Sorting (Desktop) */}
+          <select
+            value={filters.sortBy}
+            onChange={(e) => setFilters({ ...filters, sortBy: e.target.value as TutorFilters["sortBy"] })}
+            className="hidden md:flex rounded-md border border-border bg-surface-bg px-3 py-2.5 text-sm font-medium text-text-primary hover:bg-surface-bg focus:outline-none focus:ring-2 focus:ring-primary"
+          >
+            <option value="recent">Most Recent</option>
+            <option value="budget">Highest Budget</option>
+            <option value="deadline">Deadline Soon</option>
+          </select>
         </div>
       )}
 
-      {error && (
-        <div className="rounded-lg border border-error/20 bg-error/5 p-6 text-center">
-          <p className="text-sm text-error">
-            {isTutor ? "Failed to load opportunities." : "Failed to load your opportunities."}
-          </p>
-        </div>
-      )}
+      {/* Main Content */}
+      <div className="grid gap-6 lg:grid-cols-4">
+        {/* Sidebar Filters (Tutor Only, Desktop) */}
+        {isTutor && (
+          <div className="hidden lg:block">
+            <div className="sticky top-4 rounded-lg border border-border bg-surface-card p-4">
+              <DesktopFilterPanel
+                filters={filters}
+                setFilters={setFilters}
+              />
+            </div>
+          </div>
+        )}
 
-      {!isLoading && !error && opportunities?.length === 0 && (
-        <div className="rounded-lg border border-dashed border-border p-12 text-center">
-          <Briefcase className="mx-auto h-10 w-10 text-text-secondary" />
-          <h3 className="mt-4 font-semibold text-text-primary">
-            {isTutor ? "No opportunities available" : "No opportunities yet"}
-          </h3>
-          <p className="mt-1 text-sm text-text-secondary">
-            {isTutor
-              ? "Check back soon for new consulting opportunities."
-              : "Post your first opportunity to start receiving proposals from experts."}
-          </p>
-          {!isTutor && (
-            <Button className="mt-4" onClick={() => router.push(`/${role}/opportunities/new`)}>
-              <Plus className="h-4 w-4" />
-              Post opportunity
-            </Button>
+        {/* Results */}
+        <div className={isTutor ? "lg:col-span-3" : ""}>
+          {/* Sorting (Mobile) */}
+          {isTutor && (
+            <div className="mb-4 md:hidden flex gap-2">
+              <select
+                value={filters.sortBy}
+                onChange={(e) =>
+                  setFilters({ ...filters, sortBy: e.target.value as TutorFilters["sortBy"] })
+                }
+                className="flex-1 rounded-md border border-border bg-surface-bg px-3 py-2 text-xs font-medium text-text-primary"
+              >
+                <option value="recent">Most Recent</option>
+                <option value="budget">Highest Budget</option>
+                <option value="deadline">Deadline Soon</option>
+              </select>
+            </div>
           )}
-        </div>
-      )}
 
-      {!isLoading && opportunities && opportunities.length > 0 && (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {opportunities.map((opp) =>
-            isTutor ? (
-              <TutorOpportunityCard key={opp.id} opportunity={opp} role={role} />
-            ) : (
-              <EmployerOpportunityCard key={opp.id} opportunity={opp} role={role} />
-            )
+          {isLoading && (
+            <div className="flex items-center justify-center py-16">
+              <div className="h-8 w-8 animate-spin rounded-full border-4 border-border border-t-primary" />
+            </div>
           )}
+
+          {error && (
+            <div className="rounded-lg border border-error/20 bg-error/5 p-6 text-center">
+              <p className="text-sm text-error">
+                {isTutor ? "Failed to load opportunities." : "Failed to load your opportunities."}
+              </p>
+            </div>
+          )}
+
+          {!isLoading && !error && (isTutor ? filteredOpportunities : opportunities)?.length === 0 && (
+            <div className="rounded-lg border border-dashed border-border p-12 text-center">
+              <Briefcase className="mx-auto h-10 w-10 text-text-secondary" />
+              <h3 className="mt-4 font-semibold text-text-primary">
+                {isTutor ? "No opportunities match your filters" : "No opportunities yet"}
+              </h3>
+              <p className="mt-1 text-sm text-text-secondary">
+                {isTutor
+                  ? "Try adjusting your search or filters to find more opportunities."
+                  : "Post your first opportunity to start receiving proposals from experts."}
+              </p>
+              {!isTutor && (
+                <Button
+                  className="mt-4"
+                  onClick={() => router.push(`/${role}/opportunities/new`)}
+                >
+                  <Plus className="h-4 w-4" />
+                  Post opportunity
+                </Button>
+              )}
+            </div>
+          )}
+
+          {!isLoading &&
+            (isTutor ? filteredOpportunities : opportunities) &&
+            (isTutor ? filteredOpportunities : opportunities)!.length > 0 && (
+              <div>
+                {isTutor && (
+                  <p className="mb-4 text-sm text-text-secondary">
+                    Showing {(isTutor ? filteredOpportunities : opportunities)!.length} of{" "}
+                    {opportunities!.length} opportunities
+                  </p>
+                )}
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {(isTutor ? filteredOpportunities : opportunities)!.map((opp) =>
+                    isTutor ? (
+                      <TutorOpportunityCard key={opp.id} opportunity={opp} role={role} />
+                    ) : (
+                      <EmployerOpportunityCard key={opp.id} opportunity={opp} role={role} />
+                    )
+                  )}
+                </div>
+              </div>
+            )}
         </div>
+      </div>
+
+      {/* Mobile Filter Panel */}
+      {isTutor && (
+        <MobileFilterPanel
+          filters={filters}
+          setFilters={setFilters}
+          isOpen={showFilters}
+          onClose={() => setShowFilters(false)}
+        />
       )}
     </div>
   );

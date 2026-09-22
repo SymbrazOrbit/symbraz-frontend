@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
@@ -6,8 +6,8 @@ import {
   createLearnerProfile,
   createTutorProfile,
   createEmployerProfile,
-} from "@/api/profiles";
-import { setPrimaryRole } from "@/api/auth";
+} from "@/lib/api/profiles";
+import { setPrimaryRole } from "@/lib/api/auth";
 import {
   setOnboardingComplete,
   getDashboardRoute,

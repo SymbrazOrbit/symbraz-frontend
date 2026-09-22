@@ -1,8 +1,8 @@
-"use client";
+﻿"use client";
 
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { loginUser } from "@/api/auth";
+import { loginUser } from "@/lib/api/auth";
 import { setTokens } from "@/lib/auth/token-storage";
 import { clearOnboarding } from "@/lib/onboarding-storage";
 import { useDashboardUser } from "./useDashboardUser";

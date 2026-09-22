@@ -1,5 +1,8 @@
 "use client";
 
+export const dynamic = "force-static";
+export const dynamicParams = false;
+
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, User, AlertCircle, CheckCircle2, Save } from "lucide-react";

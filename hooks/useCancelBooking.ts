@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { cancelBooking as cancelBookingApi } from "@/api/bookings";
+import { cancelBooking as cancelBookingApi } from "@/lib/api/bookings";
 import { getBookingErrorMessage } from "@/lib/get-error-message";
 
 export function useCancelBooking() {

@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { axiosInstance } from "@/api/axios";
+import { axiosInstance } from "@/lib/api/axios";
 
 export interface DashboardUser {
   id: string;

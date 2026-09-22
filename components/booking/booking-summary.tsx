@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
-import { createBooking } from "@/api/bookings";
+import { createBooking } from "@/lib/api/bookings";
 import { getBookingErrorMessage } from "@/lib/get-error-message";
 import type { TutorPublicProfile, ServiceListingSearchItem, AvailabilitySlot } from "@/types/tutor";
 

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -6,13 +6,13 @@ import {
   getMyVisibilitySettings,
   updateMyVisibilitySettings,
   type UpdateUserPayload,
-} from "@/api/settings";
+} from "@/lib/api/settings";
 import {
   requestEmailVerification,
   confirmEmailVerification,
   requestPhoneVerification,
   confirmPhoneVerification,
-} from "@/api/verification";
+} from "@/lib/api/verification";
 import type { UpdateVisibilitySettingsPayload } from "@/types/settings";
 
 const VISIBILITY_KEY = ["my-visibility-settings"];

@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { getTutorProfile, getListingsForTutor } from "@/api/tutors";
+import { getTutorProfile, getListingsForTutor } from "@/lib/api/tutors";
 
 /**
  * Fetches a tutor's public profile (education, certifications, work

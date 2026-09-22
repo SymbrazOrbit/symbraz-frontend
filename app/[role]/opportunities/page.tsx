@@ -21,7 +21,7 @@ import {
   usePublishOpportunity,
   useCloseOpportunity,
 } from "@/hooks/useOpportunities";
-import { searchOpportunities } from "@/api/opportunities";
+import { searchOpportunities } from "@/lib/api/opportunities";
 import { getApiErrorMessage } from "@/lib/get-api-error-message";
 import { Button } from "@/components/ui/button";
 import type { Opportunity, OpportunityStatus } from "@/types/opportunity";

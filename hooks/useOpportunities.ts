@@ -18,7 +18,7 @@ import {
   confirmEmailVerification,
   requestPhoneVerification,
   confirmPhoneVerification,
-} from "@/api/opportunities";
+} from "@/lib/api/opportunities";
 import type {
   CreateOpportunityPayload,
   UpdateOpportunityPayload,
@@ -80,6 +80,22 @@ export function useCloseOpportunity() {
     mutationFn: (id: string) => closeOpportunity(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: MY_OPPORTUNITIES_KEY });
+    },
+  });
+}
+
+// hooks/useOpportunities.ts (add this function)
+
+export function useProposalsMe() {
+  return useQuery({
+    queryKey: ["proposals-me"],
+    queryFn: async () => {
+      const apiBase = process.env.NEXT_PUBLIC_API_BASE || "https://symbraz-api.onrender.com";
+      const response = await fetch(`${apiBase}/proposals/me`, {
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("Failed to fetch proposals");
+      return response.json();
     },
   });
 }
@@ -172,22 +188,6 @@ export function useSubmitProposal(opportunityId: string) {
       queryClient.invalidateQueries({
         queryKey: ["opportunity", opportunityId],
       });
-    },
-  });
-}
-
-// hooks/useOpportunities.ts (add this function)
-
-export function useProposalsMe() {
-  return useQuery({
-    queryKey: ["proposals-me"],
-    queryFn: async () => {
-      const apiBase = process.env.NEXT_PUBLIC_API_BASE || "https://symbraz-api.onrender.com";
-      const response = await fetch(`${apiBase}/proposals/me`, {
-        credentials: "include",
-      });
-      if (!response.ok) throw new Error("Failed to fetch proposals");
-      return response.json();
     },
   });
 }

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getMyEmployerProfile, updateMyEmployerProfile } from "@/api/profiles";
+import { getMyEmployerProfile, updateMyEmployerProfile } from "@/lib/api/profiles";
 import type { UpdateEmployerProfilePayload } from "@/types/employer-profile";
 
 const EMPLOYER_PROFILE_KEY = ["employer-profile"];

@@ -55,7 +55,8 @@ function ProposalCard({
 
   // Defensive: handle missing expertUser
   const expertName = proposal.expertUser?.displayName || "Unknown Expert";
-  const expertEmail = proposal.expertUser?.email || "No email provided";
+  // const expertEmail = proposal.expertUser?.email || "No email provided";
+  const expertEmail = "No email provided";
 
   async function handle(action: () => Promise<unknown>) {
     setError(null);
@@ -160,7 +161,7 @@ function ProposalCard({
           {proposal.status === "submitted" && (
             <Button
               size="sm"
-              variant="default"
+              variant="primary"
               onClick={() => handle(() => shortlist.mutateAsync(proposal.id))}
               disabled={isPending}
             >
@@ -171,7 +172,7 @@ function ProposalCard({
           {proposal.status === "shortlisted" && (
             <Button
               size="sm"
-              variant="default"
+              variant="primary"
               onClick={() => handle(() => shortlist.mutateAsync(proposal.id))}
               disabled={isPending}
             >

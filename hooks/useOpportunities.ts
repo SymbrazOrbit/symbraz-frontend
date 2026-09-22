@@ -2,6 +2,8 @@
 
 import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { getAccessToken } from "@/lib/auth/token-storage";
+import { unwrapResponse } from "@/lib/api/unwrap";
 import {
   createOpportunity,
   updateOpportunity,
@@ -24,6 +26,7 @@ import type {
   UpdateOpportunityPayload,
   CreateProposalPayload,
   VerifyCodePayload,
+  Proposal,
 } from "@/types/opportunity";
 
 const MY_OPPORTUNITIES_KEY = ["my-opportunities"];
@@ -84,19 +87,107 @@ export function useCloseOpportunity() {
   });
 }
 
-// hooks/useOpportunities.ts (add this function)
+
+
+export function useShortlistProposalAny() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => shortlistProposal(id),
+    onSuccess: () => {
+      // Invalidate all proposal-related queries
+      queryClient.invalidateQueries({ queryKey: ["proposals-me"] });
+      queryClient.invalidateQueries({ queryKey: ["opportunity-proposals"] });
+    },
+  });
+}
+
+export function useRejectProposalAny() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => rejectProposal(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["proposals-me"] });
+      queryClient.invalidateQueries({ queryKey: ["opportunity-proposals"] });
+    },
+  });
+}
+
+export function useRequestProposalRevisionAny() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => requestProposalRevision(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["proposals-me"] });
+      queryClient.invalidateQueries({ queryKey: ["opportunity-proposals"] });
+    },
+  });
+}
+
+export function useAcceptProposalAny() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const apiBase = process.env.NEXT_PUBLIC_API_BASE || "https://symbraz-api.onrender.com";
+      const token = getAccessToken();
+      const response = await fetch(`${apiBase}/proposals/${id}/accept`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      });
+      if (!response.ok) throw new Error("Failed to accept proposal");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["proposals-me"] });
+      queryClient.invalidateQueries({ queryKey: ["opportunity-proposals"] });
+    },
+  });
+}
+
+export function useAcceptProposal(opportunityId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const apiBase = process.env.NEXT_PUBLIC_API_BASE || "https://symbraz-api.onrender.com";
+      const token = getAccessToken();
+      const response = await fetch(`${apiBase}/proposals/${id}/accept`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      });
+      if (!response.ok) throw new Error("Failed to accept proposal");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["opportunity-proposals", opportunityId] });
+      queryClient.invalidateQueries({ queryKey: ["proposals-me"] });
+    },
+  });
+}
+
 
 export function useProposalsMe() {
-  return useQuery({
+  const token = getAccessToken();
+
+  return useQuery<Proposal[]>({
     queryKey: ["proposals-me"],
     queryFn: async () => {
       const apiBase = process.env.NEXT_PUBLIC_API_BASE || "https://symbraz-api.onrender.com";
       const response = await fetch(`${apiBase}/proposals/me`, {
-        credentials: "include",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
       });
       if (!response.ok) throw new Error("Failed to fetch proposals");
-      return response.json();
+      const result = await response.json();
+      return unwrapResponse(result);
     },
+    enabled: !!token,
   });
 }
 
@@ -114,6 +205,7 @@ export function useShortlistProposal(opportunityId: string) {
     mutationFn: (id: string) => shortlistProposal(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["opportunity-proposals", opportunityId] });
+      queryClient.invalidateQueries({ queryKey: ["proposals-me"] });
     },
   });
 }
@@ -124,6 +216,7 @@ export function useRejectProposal(opportunityId: string) {
     mutationFn: (id: string) => rejectProposal(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["opportunity-proposals", opportunityId] });
+      queryClient.invalidateQueries({ queryKey: ["proposals-me"] });
     },
   });
 }
@@ -134,6 +227,7 @@ export function useRequestProposalRevision(opportunityId: string) {
     mutationFn: (id: string) => requestProposalRevision(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["opportunity-proposals", opportunityId] });
+      queryClient.invalidateQueries({ queryKey: ["proposals-me"] });
     },
   });
 }

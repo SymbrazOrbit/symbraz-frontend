@@ -21,6 +21,10 @@ import {
   useRejectProposal,
   useRequestProposalRevision,
   useProposalsMe,
+  useShortlistProposalAny,
+  useRejectProposalAny,
+  useAcceptProposalAny,
+  useRequestProposalRevisionAny,
 } from "@/hooks/useOpportunities";
 import { getApiErrorMessage } from "@/lib/get-api-error-message";
 import { Button } from "@/components/ui/button";
@@ -55,7 +59,9 @@ function StatusBadge({ status }: { status: ProposalStatus }) {
   };
 
   return (
-    <span className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${styles[status]}`}>
+    <span
+      className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${styles[status]}`}
+    >
       {status.replace("_", " ")}
     </span>
   );
@@ -65,11 +71,18 @@ function StatusBadge({ status }: { status: ProposalStatus }) {
 // PROPOSAL ROW/CARD
 // ============================================================================
 
-function ProposalRow({ proposal, onAction }: { proposal: Proposal; onAction: (action: string, proposalId: string) => Promise<void> }) {
+function ProposalRow({
+  proposal,
+  onAction,
+}: {
+  proposal: Proposal;
+  onAction: (action: string, proposalId: string) => Promise<void>;
+}) {
   const [actionError, setActionError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const canAct = proposal.status === "submitted" || proposal.status === "shortlisted";
+  const canAct =
+    proposal.status === "submitted" || proposal.status === "shortlisted";
 
   const expertName = proposal.expertUser?.displayName || "Unknown Expert";
   const budgetNum = parseFloat(proposal.budget);
@@ -100,7 +113,9 @@ function ProposalRow({ proposal, onAction }: { proposal: Proposal; onAction: (ac
       </div>
 
       {/* Cover Letter Preview */}
-      <p className="mb-3 text-sm text-text-primary line-clamp-2">{proposal.coverLetter}</p>
+      <p className="mb-3 text-sm text-text-primary line-clamp-2">
+        {proposal.coverLetter}
+      </p>
 
       {/* Info Grid */}
       <div className="mb-3 grid gap-3 grid-cols-2 sm:grid-cols-4 text-xs">
@@ -129,26 +144,33 @@ function ProposalRow({ proposal, onAction }: { proposal: Proposal; onAction: (ac
       </div>
 
       {/* Milestones Preview */}
-      {proposal.proposedMilestones && proposal.proposedMilestones.length > 0 && (
-        <div className="mb-3">
-          <p className="mb-2 text-xs font-medium text-text-secondary">Milestones:</p>
-          <div className="flex flex-wrap gap-2">
-            {proposal.proposedMilestones.slice(0, 3).map((m, idx) => (
-              <div key={idx} className="rounded bg-surface-bg px-2 py-1">
-                <p className="text-xs text-text-primary font-medium">{m.title}</p>
-                <p className="text-xs text-text-secondary">${parseFloat(m.amount).toLocaleString()}</p>
-              </div>
-            ))}
-            {proposal.proposedMilestones.length > 3 && (
-              <div className="rounded bg-surface-bg px-2 py-1">
-                <p className="text-xs text-text-secondary">
-                  +{proposal.proposedMilestones.length - 3} more
-                </p>
-              </div>
-            )}
+      {proposal.proposedMilestones &&
+        proposal.proposedMilestones.length > 0 && (
+          <div className="mb-3">
+            <p className="mb-2 text-xs font-medium text-text-secondary">
+              Milestones:
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {proposal.proposedMilestones.slice(0, 3).map((m, idx) => (
+                <div key={idx} className="rounded bg-surface-bg px-2 py-1">
+                  <p className="text-xs text-text-primary font-medium">
+                    {m.title}
+                  </p>
+                  <p className="text-xs text-text-secondary">
+                    ${parseFloat(m.amount).toLocaleString()}
+                  </p>
+                </div>
+              ))}
+              {proposal.proposedMilestones.length > 3 && (
+                <div className="rounded bg-surface-bg px-2 py-1">
+                  <p className="text-xs text-text-secondary">
+                    +{proposal.proposedMilestones.length - 3} more
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
       {/* Actions */}
       {canAct && (
@@ -228,7 +250,10 @@ function FilterPanel({
 
   const toggleStatus = (status: ProposalStatus) => {
     if (filters.status.includes(status)) {
-      setFilters({ ...filters, status: filters.status.filter((s) => s !== status) });
+      setFilters({
+        ...filters,
+        status: filters.status.filter((s) => s !== status),
+      });
     } else {
       setFilters({ ...filters, status: [...filters.status, status] });
     }
@@ -272,7 +297,10 @@ function FilterPanel({
         <h4 className="mb-3 text-sm font-medium text-text-primary">Status</h4>
         <div className="space-y-2">
           {statusOptions.map((status) => (
-            <label key={status} className="flex items-center gap-2 cursor-pointer">
+            <label
+              key={status}
+              className="flex items-center gap-2 cursor-pointer"
+            >
               <input
                 type="checkbox"
                 checked={filters.status.includes(status)}
@@ -289,7 +317,9 @@ function FilterPanel({
 
       {/* Budget Range */}
       <div>
-        <h4 className="mb-3 text-sm font-medium text-text-primary">Budget Range</h4>
+        <h4 className="mb-3 text-sm font-medium text-text-primary">
+          Budget Range
+        </h4>
         <div className="space-y-2">
           <input
             type="number"
@@ -320,7 +350,9 @@ function FilterPanel({
 
       {/* Date Range */}
       <div>
-        <h4 className="mb-3 text-sm font-medium text-text-primary">Date Range</h4>
+        <h4 className="mb-3 text-sm font-medium text-text-primary">
+          Date Range
+        </h4>
         <div className="space-y-2">
           <input
             type="date"
@@ -369,17 +401,17 @@ export default function AllProposalsPage() {
     sortBy: "recent",
   });
 
-  // ✅ UPDATED: Uses correct GET /proposals/me endpoint
   const { data: proposals = [], isLoading, error } = useProposalsMe();
 
   // Hooks for actions
-  const shortlist = useShortlistProposal("");
-  const reject = useRejectProposal("");
-  const requestRevision = useRequestProposalRevision("");
+  const shortlist = useShortlistProposalAny();
+  const reject = useRejectProposalAny();
+  const requestRevision = useRequestProposalRevisionAny();
+  const accept = useAcceptProposalAny();
 
   // Filter and sort proposals
   const filteredProposals = useMemo(() => {
-    let results = proposals;
+    let results: Proposal[] = Array.isArray(proposals) ? proposals : [];
 
     // Search
     if (filters.searchQuery) {
@@ -388,13 +420,15 @@ export default function AllProposalsPage() {
         (p: Proposal) =>
           p.expertUser?.displayName?.toLowerCase().includes(query) ||
           p.opportunity?.title?.toLowerCase().includes(query) ||
-          p.coverLetter.toLowerCase().includes(query)
+          p.coverLetter.toLowerCase().includes(query),
       );
     }
 
     // Status filter
     if (filters.status.length > 0) {
-      results = results.filter((p: Proposal) => filters.status.includes(p.status));
+      results = results.filter((p: Proposal) =>
+        filters.status.includes(p.status),
+      );
     }
 
     // Budget filter
@@ -414,11 +448,15 @@ export default function AllProposalsPage() {
     // Date filter
     if (filters.dateFrom) {
       const fromDate = new Date(filters.dateFrom).getTime();
-      results = results.filter((p: Proposal) => new Date(p.createdAt).getTime() >= fromDate);
+      results = results.filter(
+        (p: Proposal) => new Date(p.createdAt).getTime() >= fromDate,
+      );
     }
     if (filters.dateTo) {
       const toDate = new Date(filters.dateTo).getTime();
-      results = results.filter((p: Proposal) => new Date(p.createdAt).getTime() <= toDate);
+      results = results.filter(
+        (p: Proposal) => new Date(p.createdAt).getTime() <= toDate,
+      );
     }
 
     // Sorting
@@ -430,13 +468,15 @@ export default function AllProposalsPage() {
       });
     } else if (filters.sortBy === "expert") {
       results = [...results].sort((a: Proposal, b: Proposal) =>
-        (a.expertUser?.displayName || "").localeCompare(b.expertUser?.displayName || "")
+        (a.expertUser?.displayName || "").localeCompare(
+          b.expertUser?.displayName || "",
+        ),
       );
     } else {
       // Recent (default)
       results = [...results].sort(
         (a: Proposal, b: Proposal) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
       );
     }
 
@@ -447,6 +487,8 @@ export default function AllProposalsPage() {
     try {
       if (action === "shortlist") {
         await shortlist.mutateAsync(proposalId);
+      } else if (action === "accept") {
+        await accept.mutateAsync(proposalId);
       } else if (action === "reject") {
         await reject.mutateAsync(proposalId);
       } else if (action === "revision") {
@@ -483,7 +525,9 @@ export default function AllProposalsPage() {
             type="text"
             placeholder="Search by expert name, opportunity, or proposal details..."
             value={filters.searchQuery}
-            onChange={(e) => setFilters({ ...filters, searchQuery: e.target.value })}
+            onChange={(e) =>
+              setFilters({ ...filters, searchQuery: e.target.value })
+            }
             className="w-full rounded-md border border-border bg-surface-bg pl-10 pr-4 py-2.5 text-sm text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
@@ -505,7 +549,10 @@ export default function AllProposalsPage() {
         <select
           value={filters.sortBy}
           onChange={(e) =>
-            setFilters({ ...filters, sortBy: e.target.value as ProposalFilters["sortBy"] })
+            setFilters({
+              ...filters,
+              sortBy: e.target.value as ProposalFilters["sortBy"],
+            })
           }
           className="hidden md:flex rounded-md border border-border bg-surface-bg px-3 py-2.5 text-sm font-medium text-text-primary hover:bg-surface-bg focus:outline-none focus:ring-2 focus:ring-primary"
         >
@@ -531,7 +578,10 @@ export default function AllProposalsPage() {
             <select
               value={filters.sortBy}
               onChange={(e) =>
-                setFilters({ ...filters, sortBy: e.target.value as ProposalFilters["sortBy"] })
+                setFilters({
+                  ...filters,
+                  sortBy: e.target.value as ProposalFilters["sortBy"],
+                })
               }
               className="flex-1 rounded-md border border-border bg-surface-bg px-3 py-2 text-xs font-medium text-text-primary"
             >
@@ -552,7 +602,9 @@ export default function AllProposalsPage() {
               <div className="flex gap-3">
                 <AlertCircle className="h-5 w-5 text-error flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm font-medium text-error">Failed to load proposals</p>
+                  <p className="text-sm font-medium text-error">
+                    Failed to load proposals
+                  </p>
                   <p className="mt-1 text-xs text-error/80">
                     {getApiErrorMessage(error)}
                   </p>
@@ -564,7 +616,9 @@ export default function AllProposalsPage() {
           {!isLoading && !error && filteredProposals.length === 0 && (
             <div className="rounded-lg border border-dashed border-border p-12 text-center">
               <Briefcase className="mx-auto h-10 w-10 text-text-secondary" />
-              <h3 className="mt-4 font-semibold text-text-primary">No proposals found</h3>
+              <h3 className="mt-4 font-semibold text-text-primary">
+                No proposals found
+              </h3>
               <p className="mt-1 text-sm text-text-secondary">
                 {activeFilterCount > 0
                   ? "Try adjusting your filters to find proposals."
@@ -576,7 +630,8 @@ export default function AllProposalsPage() {
           {!isLoading && filteredProposals.length > 0 && (
             <div>
               <p className="mb-4 text-sm text-text-secondary">
-                Showing {filteredProposals.length} of {proposals.length} proposals
+                Showing {filteredProposals.length} of {proposals.length}{" "}
+                proposals
               </p>
               <div className="space-y-4">
                 {filteredProposals.map((proposal: Proposal) => (

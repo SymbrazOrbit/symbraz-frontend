@@ -8,6 +8,7 @@ import {
   useShortlistProposal,
   useRejectProposal,
   useRequestProposalRevision,
+  useAcceptProposal,
 } from "@/hooks/useOpportunities";
 import { getApiErrorMessage } from "@/lib/get-api-error-message";
 import { Button } from "@/components/ui/button";
@@ -48,6 +49,7 @@ function ProposalCard({
   const shortlist = useShortlistProposal(opportunityId);
   const reject = useRejectProposal(opportunityId);
   const requestRevision = useRequestProposalRevision(opportunityId);
+  const accept = useAcceptProposal(opportunityId);
   const [error, setError] = useState<string | null>(null);
 
   const isPending = shortlist.isPending || reject.isPending || requestRevision.isPending;
@@ -173,7 +175,7 @@ function ProposalCard({
             <Button
               size="sm"
               variant="primary"
-              onClick={() => handle(() => shortlist.mutateAsync(proposal.id))}
+              onClick={() => handle(() => accept.mutateAsync(proposal.id))}
               disabled={isPending}
             >
               <Check className="h-3.5 w-3.5 mr-1" />

@@ -159,7 +159,7 @@ function buildItems(role: Role): SidebarItem[] {
         label: "Opportunities",
         href: `${base}/opportunities`,
         icon: BookOpen,
-        comingSoon: true,
+        comingSoon: false,
       },
       {
         label: "Interviews",

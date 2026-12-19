@@ -36,8 +36,27 @@ export interface WalletTransaction {
   balanceAfter: string;
   status: WalletTransactionStatus;
   description: string;
+  paymentMethod?: string;
+  gatewayProvider?: string;
+  gatewayReference?: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+/** Normalised result of POST /wallet/me/deposits/initiate. */
+export interface InitiateDepositResult {
+  transaction: WalletTransaction;
+  /** Paystack checkout URL the browser must be sent to. */
+  authorizationUrl: string;
+  accessCode?: string;
+  /** Same value as transaction.gatewayReference. */
+  reference: string;
+}
+
+/** Normalised result of GET /wallet/me/deposits/verify. */
+export interface DepositVerification {
+  status: WalletTransactionStatus;
+  transaction: WalletTransaction | null;
 }
 
 export interface Wallet {

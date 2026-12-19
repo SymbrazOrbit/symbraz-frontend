@@ -2,30 +2,42 @@
 
 import { motion } from "framer-motion";
 import { Sun, Moon, Cloud } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 interface WelcomeSectionProps {
   userName: string;
   role: "learner" | "tutor" | "employer";
 }
 
-export function WelcomeSection({ userName, role }: WelcomeSectionProps) {
-  const [greeting, setGreeting] = useState("Welcome");
-  const [icon, setIcon] = useState<React.ReactNode>(null);
+// The local hour, read from the browser clock. -1 on the server, so the
+// greeting falls back to a neutral "Welcome" until the client takes over.
+const subscribeNoop = () => () => {};
+function getCurrentHour() {
+  return new Date().getHours();
+}
+function getServerHour() {
+  return -1;
+}
 
-  useEffect(() => {
-    const hour = new Date().getHours();
-    if (hour < 12) {
-      setGreeting("Good morning");
-      setIcon(<Sun className="h-6 w-6 text-yellow-500" />);
-    } else if (hour < 18) {
-      setGreeting("Good afternoon");
-      setIcon(<Cloud className="h-6 w-6 text-blue-400" />);
-    } else {
-      setGreeting("Good evening");
-      setIcon(<Moon className="h-6 w-6 text-indigo-400" />);
-    }
-  }, []);
+export function WelcomeSection({ userName, role }: WelcomeSectionProps) {
+  const hour = useSyncExternalStore(
+    subscribeNoop,
+    getCurrentHour,
+    getServerHour
+  );
+
+  let greeting = "Welcome";
+  let icon: React.ReactNode = null;
+  if (hour >= 0 && hour < 12) {
+    greeting = "Good morning";
+    icon = <Sun className="h-6 w-6 text-yellow-500" />;
+  } else if (hour >= 12 && hour < 18) {
+    greeting = "Good afternoon";
+    icon = <Cloud className="h-6 w-6 text-blue-400" />;
+  } else if (hour >= 18) {
+    greeting = "Good evening";
+    icon = <Moon className="h-6 w-6 text-indigo-400" />;
+  }
 
   const getRoleDescription = () => {
     switch (role) {

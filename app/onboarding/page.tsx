@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -18,10 +18,18 @@ import { cn } from "@/lib/utils";
 
 type Role = "learner" | "tutor" | "employer";
 
+// false during server render / hydration, true afterwards, so localStorage is
+// only read on the client without needing setState inside an effect.
+const subscribeNoop = () => () => {};
+
 export default function OnboardingPage() {
   const router = useRouter();
   const [selectedRoles, setSelectedRoles] = useState<Role[]>([]);
-  const [mounted, setMounted] = useState(false);
+  const hydrated = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  );
   const mutation = useOnboarding();
 
   useEffect(() => {
@@ -36,13 +44,13 @@ export default function OnboardingPage() {
     if (completed) {
       const route = getDashboardRoute(completed.primaryRole);
       router.push(route);
-      return;
     }
-    setMounted(true);
   }, [router]);
 
-  if (!mounted) {
-    return null; 
+  // Only show the form to a signed-in user who hasn't finished onboarding.
+  // Everyone else is being redirected by the effect above.
+  if (!hydrated || !getAccessToken() || getOnboardingComplete()) {
+    return null;
   }
 
   function handleSubmit(e: React.FormEvent) {
@@ -115,9 +123,7 @@ export default function OnboardingPage() {
 
           <motion.button
             type="submit"
-            disabled={
-              selectedRoles.length === 0 || mutation.isPending
-            }
+            disabled={selectedRoles.length === 0 || mutation.isPending}
             whileHover={
               selectedRoles.length > 0 && !mutation.isPending
                 ? { scale: 1.01 }
@@ -130,7 +136,7 @@ export default function OnboardingPage() {
             }
             className={cn(
               buttonVariants({ variant: "accent", size: "lg" }),
-              "w-full"
+              "w-full",
             )}
           >
             {mutation.isPending ? (
@@ -146,7 +152,10 @@ export default function OnboardingPage() {
 
         <p className="mt-6 text-center text-xs text-text-secondary">
           Need help?{" "}
-          <Link href="/help" className="font-medium text-primary hover:underline">
+          <Link
+            href="/help"
+            className="font-medium text-primary hover:underline"
+          >
             Check our guide
           </Link>
         </p>

@@ -3,10 +3,19 @@
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
+import { ArrowRight, CheckCircle, AlertCircle, Loader2, Wallet } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { createBooking } from "@/lib/api/bookings";
 import { getBookingErrorMessage } from "@/lib/get-error-message";
+import { useWalletBalances } from "@/hooks/useWallet";
+import { findBalance } from "@/lib/wallet-utils";
+import {
+  compareDecimal,
+  formatMoney,
+  maxDecimal,
+  minDecimal,
+  subtractDecimal,
+} from "@/lib/money";
 import type { TutorPublicProfile, ServiceListingSearchItem, AvailabilitySlot } from "@/types/tutor";
 
 interface BookingSummaryProps {
@@ -31,6 +40,29 @@ export function BookingSummary({
   isComplete,
 }: BookingSummaryProps) {
   const router = useRouter();
+
+  // Wallet check. The booking is paid from the wallet balance, so compare
+  // before submitting instead of waiting for the API to reject it.
+  // totalCost is a client-side estimate that is only exact for hourly
+  // listings, so the base listing price and the estimate bracket the real
+  // charge: below the lower figure the booking can't succeed (blocked);
+  // between the two it might not (warned, not blocked).
+  const { data: balances } = useWalletBalances();
+  const estimate = totalCost.toFixed(2);
+  const lowCost = minDecimal(estimate, listing.price);
+  const highCost = maxDecimal(estimate, listing.price);
+  const available = findBalance(balances, listing.currency)?.balance ?? "0";
+  const walletLoaded = balances !== undefined;
+  const definitelyShort =
+    walletLoaded && compareDecimal(available, lowCost) < 0;
+  const possiblyShort =
+    walletLoaded && !definitelyShort && compareDecimal(available, highCost) < 0;
+  const shortfall = subtractDecimal(highCost, available);
+  const addFundsHref = `/learner/wallet?fund=1&currency=${encodeURIComponent(
+    listing.currency
+  )}&amount=${encodeURIComponent(shortfall)}&returnTo=${encodeURIComponent(
+    `/learner/booking/${tutorId}`
+  )}`;
 
   const mutation = useMutation({
     mutationFn: () => {
@@ -132,6 +164,32 @@ export function BookingSummary({
         </p>
       </motion.div>
 
+      {(definitelyShort || possiblyShort) && (
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning/5 px-4 py-3 text-sm"
+        >
+          <Wallet className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+          <div>
+            <p className="font-medium text-text-primary">
+              {definitelyShort
+                ? "Your wallet balance is too low for this booking"
+                : "Your wallet balance may not cover this booking"}
+            </p>
+            <p className="mt-0.5 text-xs text-text-secondary">
+              Available: {formatMoney(available, listing.currency)}. You need
+              about {formatMoney(highCost, listing.currency)}.
+            </p>
+            <Link
+              href={addFundsHref}
+              className="mt-2 inline-block text-xs font-medium text-primary hover:underline"
+            >
+              Add funds and come back to this booking
+            </Link>
+          </div>
+        </div>
+      )}
+
       <AnimatePresence>
         {mutation.isError && (
           <motion.div
@@ -143,7 +201,19 @@ export function BookingSummary({
             className="flex items-start gap-2 overflow-hidden rounded-md border border-error/30 bg-error/5 px-4 py-3 text-sm text-error"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{getBookingErrorMessage(mutation.error)}</span>
+            <span>
+              {getBookingErrorMessage(mutation.error)}
+              {/insufficient|balance|fund/i.test(
+                getBookingErrorMessage(mutation.error)
+              ) && (
+                <>
+                  {" "}
+                  <Link href={addFundsHref} className="font-medium underline">
+                    Add funds
+                  </Link>
+                </>
+              )}
+            </span>
           </motion.div>
         )}
       </AnimatePresence>
@@ -151,12 +221,12 @@ export function BookingSummary({
       <div className="space-y-2 pt-2">
         <button
           type="button"
-          disabled={!isComplete || mutation.isPending}
+          disabled={!isComplete || mutation.isPending || definitelyShort}
           onClick={() => mutation.mutate()}
           className={`
             flex w-full items-center justify-center gap-2 rounded-lg px-4 py-3 font-medium transition-all
             ${
-              isComplete && !mutation.isPending
+              isComplete && !mutation.isPending && !definitelyShort
                 ? "bg-primary text-white hover:bg-primary/90 cursor-pointer"
                 : "bg-text-secondary/10 text-text-secondary/50 cursor-not-allowed"
             }

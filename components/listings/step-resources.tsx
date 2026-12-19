@@ -30,7 +30,7 @@ export function StepResources({
           Resources & cancellation policy
         </h2>
         <p className="mt-1 text-sm text-text-secondary">
-          Optional, but helps learners know exactly what they're getting. You
+          Optional, but helps learners know exactly what they&apos;re getting. You
           can skip this step and add it later.
         </p>
       </div>

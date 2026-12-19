@@ -9,7 +9,6 @@ interface DashboardShellProps {
   role?: Role;
   userDisplayName?: string;
   userPhotoUrl?: string;
-  walletBalance?: string;
   availableRoles?: Role[];
   showSidebar?: boolean;
   children: React.ReactNode;
@@ -20,7 +19,6 @@ export function DashboardShell({
   role = "learner",
   userDisplayName = "User",
   userPhotoUrl,
-  walletBalance = "0.00",
   availableRoles = [],
   children,
 }: DashboardShellProps) {
@@ -33,7 +31,6 @@ export function DashboardShell({
         role={role}
         userDisplayName={userDisplayName}
         userPhotoUrl={userPhotoUrl}
-        walletBalance={walletBalance}
         availableRoles={availableRoles}
         onMenuClick={() => setSidebarOpen(!sidebarOpen)}
       />

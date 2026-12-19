@@ -100,3 +100,57 @@ export function getBookingErrorMessage(error: unknown): string {
 
   return "We couldn't reach the server. Check your connection and try again.";
 }
+
+export type WalletErrorContext = "deposit" | "verify" | "load";
+
+/**
+ * Wallet / Paystack errors. Status meanings come from the backend contract:
+ * 403 = account not verified (or the transaction is not the caller's),
+ * 404 = unknown reference, 502 = Paystack unavailable.
+ */
+export function getWalletErrorMessage(
+  error: unknown,
+  context: WalletErrorContext
+): string {
+  if (axios.isAxiosError(error)) {
+    if (!error.response) {
+      return "We couldn't reach the server. Check your connection and try again.";
+    }
+
+    const backendMessage = extractBackendMessage(error.response.data);
+
+    switch (error.response.status) {
+      case 400:
+        return (
+          backendMessage ??
+          (context === "verify"
+            ? "That payment reference isn't valid."
+            : "That deposit couldn't be started. Check the amount and currency and try again.")
+        );
+      case 403:
+        // Per the API: on initiate, 403 means email/phone aren't verified; on
+        // verify, it means the transaction belongs to another user.
+        return context === "verify"
+          ? "This payment doesn't belong to your account."
+          : "Verify your email address and phone number in Settings before adding funds.";
+      case 404:
+        return "We couldn't find that payment. If you were charged, contact support with your payment reference.";
+      case 429:
+        return "Too many attempts. Please wait a moment and try again.";
+      case 502:
+      case 503:
+      case 504:
+        return "Paystack is temporarily unavailable. Please try again in a few minutes.";
+      default:
+        return context === "load"
+          ? "We couldn't load your wallet. Please try again."
+          : "Something went wrong on our end. Please try again shortly.";
+    }
+  }
+
+  if (error instanceof Error && error.name === "WalletResponseError") {
+    return error.message;
+  }
+
+  return "Something went wrong. Please try again.";
+}

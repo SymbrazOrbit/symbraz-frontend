@@ -33,7 +33,7 @@ export function StepFormatPricing({
           How will this be delivered and priced?
         </h2>
         <p className="mt-1 text-sm text-text-secondary">
-          Pick the format that best matches how you'll run this session.
+          Pick the format that best matches how you&apos;ll run this session.
         </p>
       </div>
 

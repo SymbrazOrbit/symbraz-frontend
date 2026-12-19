@@ -1,10 +1,15 @@
+
 "use client";
-import { useParams, useRouter } from "next/navigation";
+
+import { useParams, usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useAuthGuard } from "@/hooks/useAuthGuard";
 import { useDashboardUser } from "@/hooks/useDashboardUser";
 import { DashboardShell } from "@/components/dashboard/shell";
 import { isValidRole } from "@/lib/dashboard-items";
+
+// The role-neutral part of the Paystack callback path.
+const WALLET_CALLBACK_SUFFIX = "/wallet/deposit/callback";
 
 export default function DashboardLayout({
   children,
@@ -13,22 +18,17 @@ export default function DashboardLayout({
 }) {
   const params = useParams();
   const router = useRouter();
+  const pathname = usePathname();
   const role = params.role as string;
 
-  // Redirect to login if there's no access token
+  // All hooks must run before any conditional return.
   useAuthGuard();
 
-  // Validate URL role
-  if (!isValidRole(role)) {
-    return null;
-  }
-
-  // Fetch latest user data
   const { data: user, isLoading, error } = useDashboardUser();
 
-  // Validate the user's role after loading
+  // Validate the user's role after loading.
   useEffect(() => {
-    if (isLoading) return;
+    if (!isValidRole(role) || isLoading) return;
 
     if (!user) {
       router.replace("/login");
@@ -36,11 +36,28 @@ export default function DashboardLayout({
     }
 
     if (!user.roles.includes(role)) {
+      // Paystack returns users to a fixed callback URL under /learner/...
+      // Redirect users to a role they actually hold.
+      if (pathname.endsWith(WALLET_CALLBACK_SUFFIX)) {
+        const target = user.primaryRole ?? user.roles[0];
+
+        if (target) {
+          router.replace(
+            `/${target}${WALLET_CALLBACK_SUFFIX}${window.location.search}`
+          );
+          return;
+        }
+      }
+
       router.replace("/login");
     }
-  }, [isLoading, user, role, router]);
+  }, [isLoading, user, role, router, pathname]);
 
-  // Loading state
+  // Conditional returns come after all hooks.
+  if (!isValidRole(role)) {
+    return null;
+  }
+
   if (isLoading) {
     return (
       <div className="flex h-screen items-center justify-center bg-surface-bg">
@@ -54,7 +71,6 @@ export default function DashboardLayout({
     );
   }
 
-  // Error state
   if (error) {
     return (
       <div className="flex h-screen items-center justify-center bg-surface-bg">
@@ -70,7 +86,6 @@ export default function DashboardLayout({
     );
   }
 
-  // Prevent rendering while redirecting
   if (!user || !user.roles.includes(role)) {
     return null;
   }

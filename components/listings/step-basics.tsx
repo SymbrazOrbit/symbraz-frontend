@@ -17,7 +17,7 @@ export function StepBasics({ form }: { form: UseFormReturn<ListingFormValues> })
     <div className="space-y-6">
       <div>
         <h2 className="text-lg font-semibold text-text-primary">
-          Tell learners what you're offering
+          Tell learners what you&apos;re offering
         </h2>
         <p className="mt-1 text-sm text-text-secondary">
           Start with the basics. You can refine this later before publishing.

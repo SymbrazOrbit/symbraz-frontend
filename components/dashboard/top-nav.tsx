@@ -16,12 +16,12 @@ import { useRouter } from "next/navigation";
 import { getRoleLabel, type Role } from "@/lib/dashboard-items";
 import { clearAuthState } from "@/lib/auth/token-storage";
 import { RoleSwitcher } from "./role-switcher";
+import { WalletBalanceChip } from "@/components/wallet/wallet-balance-chip";
 
 interface TopNavProps {
   role: Role;
   userDisplayName?: string;
   userPhotoUrl?: string;
-  walletBalance?: string;
   availableRoles?: Role[];
   onMenuClick?: () => void;
 }
@@ -30,7 +30,6 @@ export function TopNav({
   role,
   userDisplayName = "User",
   userPhotoUrl,
-  walletBalance = "0.00",
   availableRoles = [],
   onMenuClick,
 }: TopNavProps) {
@@ -137,15 +136,7 @@ export function TopNav({
 
         {/* Right */}
         <div className="flex items-center gap-2 sm:gap-4">
-          <div className="hidden items-center gap-2 rounded-md bg-surface-bg px-3 py-1.5 sm:flex">
-            <span className="text-xs font-medium text-text-secondary">
-              Wallet:
-            </span>
-
-            <span className="text-sm font-semibold text-primary">
-              ${walletBalance}
-            </span>
-          </div>
+          <WalletBalanceChip role={role} />
 
           <button
             disabled

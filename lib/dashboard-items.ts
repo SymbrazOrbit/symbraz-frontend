@@ -52,7 +52,6 @@ function buildItems(role: Role): SidebarItem[] {
         label: "Wallet",
         href: `${base}/wallet`,
         icon: Wallet,
-        comingSoon: true,
       },
       {
         label: "Messages",
@@ -110,7 +109,6 @@ function buildItems(role: Role): SidebarItem[] {
         label: "Wallet",
         href: `${base}/wallet`,
         icon: Wallet,
-        comingSoon: true,
       },
       {
         label: "Browse Opportunities",
@@ -177,7 +175,6 @@ function buildItems(role: Role): SidebarItem[] {
         label: "Wallet",
         href: `${base}/wallet`,
         icon: Wallet,
-        comingSoon: true,
       },
       {
         label: "Reports",

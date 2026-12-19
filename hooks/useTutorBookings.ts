@@ -10,6 +10,7 @@ import {
 } from "@/lib/api/bookings";
 import { getMyWalletBalances, getMyWalletTransactions } from "@/lib/api/wallet";
 import type { TutorBooking } from "@/types/tutor-booking";
+import type { WalletTransaction } from "@/types/wallet";
 
 const BOOKINGS_KEY = ["tutor-bookings"];
 const WALLET_BALANCES_KEY = ["wallet-balances"];
@@ -93,6 +94,23 @@ export function useWalletBalances() {
   });
 }
 
+const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
+/**
+ * Total of completed transactions created in the last 30 days. Kept outside
+ * the hook because it reads the clock (Date.now() is impure, and React's
+ * purity rule disallows calling it directly in a component or hook body).
+ */
+function sumCompletedLast30Days(transactions: WalletTransaction[]): number {
+  const cutoff = Date.now() - THIRTY_DAYS_MS;
+  return transactions
+    .filter(
+      (t) =>
+        t.status === "completed" && new Date(t.createdAt).getTime() >= cutoff
+    )
+    .reduce((sum, t) => sum + Number(t.amount), 0);
+}
+
 /** Sums completed earnings (escrow_release transactions) in the last 30 days. */
 export function useMonthlyEarnings() {
   const query = useQuery({
@@ -100,20 +118,10 @@ export function useMonthlyEarnings() {
     queryFn: () => getMyWalletTransactions({ type: "escrow_release" }),
   });
 
-  // Not memoized: Date.now() is impure and React's purity rule disallows
-  // calling it inside useMemo. This is a cheap filter/reduce, so computing
-  // it fresh on every render is fine.
-  let monthlyTotal = 0;
-  if (query.data && Array.isArray(query.data)) {
-    const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
-    monthlyTotal = query.data
-      .filter(
-        (t) =>
-          t.status === "completed" &&
-          new Date(t.createdAt).getTime() >= thirtyDaysAgo
-      )
-      .reduce((sum, t) => sum + Number(t.amount), 0);
-  }
+  // Not memoized: it is a cheap filter/reduce over a small list.
+  const monthlyTotal = Array.isArray(query.data)
+    ? sumCompletedLast30Days(query.data)
+    : 0;
 
   return { ...query, monthlyTotal };
 }

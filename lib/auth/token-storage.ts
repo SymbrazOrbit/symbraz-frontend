@@ -1,4 +1,5 @@
 import { clearOnboarding } from "@/lib/onboarding-storage";
+import { clearPendingDeposit } from "@/lib/wallet-storage";
 
 const ACCESS_TOKEN_KEY = "symbraz_access_token";
 const REFRESH_TOKEN_KEY = "symbraz_refresh_token";
@@ -33,6 +34,7 @@ export function clearAuthState() {
   if (!isBrowser()) return;
   clearTokens();
   clearOnboarding();
+  clearPendingDeposit();
 }
 
 export function logout() {

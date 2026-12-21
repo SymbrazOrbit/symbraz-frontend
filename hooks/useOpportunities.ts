@@ -16,16 +16,11 @@ import {
   rejectProposal,
   requestProposalRevision,
   submitProposal,
-  requestEmailVerification,
-  confirmEmailVerification,
-  requestPhoneVerification,
-  confirmPhoneVerification,
 } from "@/lib/api/opportunities";
 import type {
   CreateOpportunityPayload,
   UpdateOpportunityPayload,
   CreateProposalPayload,
-  VerifyCodePayload,
   Proposal,
 } from "@/types/opportunity";
 
@@ -283,33 +278,5 @@ export function useSubmitProposal(opportunityId: string) {
         queryKey: ["opportunity", opportunityId],
       });
     },
-  });
-}
-
-/** Email Verification - Request code */
-export function useRequestEmailVerification() {
-  return useMutation({
-    mutationFn: () => requestEmailVerification(),
-  });
-}
-
-/** Email Verification - Confirm code */
-export function useConfirmEmailVerification() {
-  return useMutation({
-    mutationFn: (payload: VerifyCodePayload) => confirmEmailVerification(payload),
-  });
-}
-
-/** Phone Verification - Request code */
-export function useRequestPhoneVerification() {
-  return useMutation({
-    mutationFn: () => requestPhoneVerification(),
-  });
-}
-
-/** Phone Verification - Confirm code */
-export function useConfirmPhoneVerification() {
-  return useMutation({
-    mutationFn: (payload: VerifyCodePayload) => confirmPhoneVerification(payload),
   });
 }

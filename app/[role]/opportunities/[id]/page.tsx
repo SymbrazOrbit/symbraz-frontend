@@ -12,6 +12,13 @@ import {
   useConfirmPhoneVerification,
 } from "@/hooks/useSettings";
 import { getApiErrorMessage } from "@/lib/get-api-error-message";
+import {
+  RESEND_COOLDOWN_SECONDS,
+  getVerificationErrorMessage,
+  isRateLimited,
+} from "@/lib/verification-errors";
+import { useCooldown } from "@/hooks/useCooldown";
+import { DevCodeBanner } from "@/components/verification/dev-code-banner";
 import type { CreateProposalPayload, ProposedMilestone } from "@/types/opportunity";
 
 // ============================================================================
@@ -83,23 +90,47 @@ function CombinedVerificationModal({
   onClose,
   onVerificationComplete,
 }: CombinedVerificationModalProps) {
+  const { data: user } = useDashboardUser();
   const requestEmailVerif = useRequestEmailVerification();
   const confirmEmailVerif = useConfirmEmailVerification();
   const requestPhoneVerif = useRequestPhoneVerification();
   const confirmPhoneVerif = useConfirmPhoneVerification();
 
-  const [step, setStep] = useState<"email" | "phone">("email");
   const [emailCode, setEmailCode] = useState("");
   const [phoneCode, setPhoneCode] = useState("");
   const [emailError, setEmailError] = useState<string | null>(null);
   const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [emailCodeSent, setEmailCodeSent] = useState(false);
+  const [phoneCodeSent, setPhoneCodeSent] = useState(false);
+  const [devCode, setDevCode] = useState<string | undefined>();
+  const emailCooldown = useCooldown(RESEND_COOLDOWN_SECONDS);
+  const phoneCooldown = useCooldown(RESEND_COOLDOWN_SECONDS);
+
+  // The current step comes from the latest user data, not from local state.
+  // A confirm only resolves after the user has been re-fetched, so the next
+  // step appears only when the backend really reports the contact as verified,
+  // and steps that are already satisfied are skipped.
+  const emailVerified = !!user?.emailVerifiedAt;
+  const phoneVerified = !!user?.phoneVerifiedAt;
+  const step: "email" | "phone" | "done" = !emailVerified
+    ? "email"
+    : !phoneVerified
+      ? "phone"
+      : "done";
 
   async function handleEmailRequest() {
     setEmailError(null);
     try {
-      await requestEmailVerif.mutateAsync();
+      const result = await requestEmailVerif.mutateAsync();
+      setEmailCodeSent(true);
+      setDevCode(result.devCode);
+      emailCooldown.start();
     } catch (err) {
-      setEmailError(getApiErrorMessage(err));
+      setEmailError(getVerificationErrorMessage(err));
+      if (isRateLimited(err)) {
+        setEmailCodeSent(true);
+        emailCooldown.start();
+      }
     }
   }
 
@@ -110,8 +141,9 @@ function CombinedVerificationModal({
       return;
     }
     try {
-      await confirmEmailVerif.mutateAsync(emailCode);
-      setStep("phone");
+      await confirmEmailVerif.mutateAsync(emailCode.trim());
+      setEmailCode("");
+      setDevCode(undefined);
     } catch (err) {
       setEmailError(getApiErrorMessage(err));
     }
@@ -120,9 +152,16 @@ function CombinedVerificationModal({
   async function handlePhoneRequest() {
     setPhoneError(null);
     try {
-      await requestPhoneVerif.mutateAsync();
+      const result = await requestPhoneVerif.mutateAsync();
+      setPhoneCodeSent(true);
+      setDevCode(result.devCode);
+      phoneCooldown.start();
     } catch (err) {
-      setPhoneError(getApiErrorMessage(err));
+      setPhoneError(getVerificationErrorMessage(err));
+      if (isRateLimited(err)) {
+        setPhoneCodeSent(true);
+        phoneCooldown.start();
+      }
     }
   }
 
@@ -133,7 +172,10 @@ function CombinedVerificationModal({
       return;
     }
     try {
-      await confirmPhoneVerif.mutateAsync(phoneCode);
+      await confirmPhoneVerif.mutateAsync(phoneCode.trim());
+      setPhoneCode("");
+      setDevCode(undefined);
+      // Both contacts are verified now: hand control back to the proposal form.
       onVerificationComplete();
     } catch (err) {
       setPhoneError(getApiErrorMessage(err));
@@ -149,110 +191,152 @@ function CombinedVerificationModal({
           Verify your contact information
         </h2>
 
-        {/* Step 1: Email */}
-        <div className="mb-6 space-y-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/20">
-              {step !== "email" && confirmEmailVerif.isSuccess ? (
-                <span className="text-xs font-bold text-success">✓</span>
-              ) : (
-                <span className="text-sm font-semibold text-primary">1</span>
-              )}
-            </div>
-            <span className="text-sm font-medium text-text-primary">Email</span>
+        {!user && (
+          <div className="flex justify-center py-6">
+            <div className="h-6 w-6 animate-spin rounded-full border-4 border-border border-t-primary" />
           </div>
+        )}
 
-          {step === "email" && (
-            <div className="ml-11 space-y-3">
-              <button
-                onClick={handleEmailRequest}
-                disabled={requestEmailVerif.isPending}
-                className="flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-50 transition-colors"
-              >
-                📧 {requestEmailVerif.isPending ? "Getting code..." : "Get Code"}
-              </button>
+        {user && step === "done" && (
+          <div className="mb-6 space-y-4">
+            <p className="text-sm text-text-primary">
+              Your email and phone number are verified.
+            </p>
+            <button
+              onClick={onVerificationComplete}
+              className="w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-dark transition-colors"
+            >
+              Back to proposal
+            </button>
+          </div>
+        )}
 
-              <div className="space-y-2">
-                <input
-                  type="text"
-                  value={emailCode}
-                  onChange={(e) => setEmailCode(e.target.value)}
-                  placeholder="Enter code"
-                  className="w-full rounded-md border border-border bg-surface-bg px-3 py-2 text-sm text-text-primary"
-                />
-                <button
-                  onClick={handleEmailConfirm}
-                  disabled={confirmEmailVerif.isPending}
-                  className="flex w-full items-center justify-center gap-2 rounded-md bg-success px-4 py-2 text-sm font-medium text-white hover:bg-green-600 disabled:opacity-50 transition-colors"
-                >
-                  ✅ {confirmEmailVerif.isPending ? "Verifying..." : "Confirm"}
-                </button>
+        {user && step !== "done" && (
+          <>
+            {/* Step 1: Email */}
+            <div className="mb-6 space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/20">
+                  {emailVerified ? (
+                    <span className="text-xs font-bold text-success">✓</span>
+                  ) : (
+                    <span className="text-sm font-semibold text-primary">1</span>
+                  )}
+                </div>
+                <span className="text-sm font-medium text-text-primary">Email</span>
               </div>
 
-              {emailError && <p className="text-xs text-error">{emailError}</p>}
-            </div>
-          )}
-        </div>
+              {step === "email" && (
+                <div className="ml-11 space-y-3">
+                  <button
+                    onClick={handleEmailRequest}
+                    disabled={requestEmailVerif.isPending || emailCooldown.isCoolingDown}
+                    className="flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-50 transition-colors"
+                  >
+                    📧{" "}
+                    {requestEmailVerif.isPending
+                      ? "Getting code..."
+                      : emailCodeSent
+                        ? emailCooldown.isCoolingDown
+                          ? `Resend code (${emailCooldown.secondsLeft}s)`
+                          : "Resend code"
+                        : "Get Code"}
+                  </button>
 
-        {/* Step 2: Phone */}
-        <div className="mb-6 space-y-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/20">
-              {step !== "phone" && confirmPhoneVerif.isSuccess ? (
-                <span className="text-xs font-bold text-success">✓</span>
-              ) : (
-                <span className={`text-sm font-semibold ${step === "phone" ? "text-primary" : "text-text-secondary"}`}>
-                  2
+                  <DevCodeBanner code={devCode} onDismiss={() => setDevCode(undefined)} />
+
+                  <div className="space-y-2">
+                    <input
+                      type="text"
+                      value={emailCode}
+                      onChange={(e) => setEmailCode(e.target.value)}
+                      placeholder="Enter code"
+                      className="w-full rounded-md border border-border bg-surface-bg px-3 py-2 text-sm text-text-primary"
+                    />
+                    <button
+                      onClick={handleEmailConfirm}
+                      disabled={confirmEmailVerif.isPending}
+                      className="flex w-full items-center justify-center gap-2 rounded-md bg-success px-4 py-2 text-sm font-medium text-white hover:bg-green-600 disabled:opacity-50 transition-colors"
+                    >
+                      ✅ {confirmEmailVerif.isPending ? "Verifying..." : "Confirm"}
+                    </button>
+                  </div>
+
+                  {emailError && (
+                    <p role="alert" className="text-xs text-error">
+                      {emailError}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Step 2: Phone */}
+            <div className="mb-6 space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/20">
+                  {phoneVerified ? (
+                    <span className="text-xs font-bold text-success">✓</span>
+                  ) : (
+                    <span className={`text-sm font-semibold ${step === "phone" ? "text-primary" : "text-text-secondary"}`}>
+                      2
+                    </span>
+                  )}
+                </div>
+                <span className={`text-sm font-medium ${step === "phone" ? "text-text-primary" : "text-text-secondary"}`}>
+                  Phone
                 </span>
-              )}
-            </div>
-            <span className={`text-sm font-medium ${step === "phone" ? "text-text-primary" : "text-text-secondary"}`}>
-              Phone
-            </span>
-          </div>
-
-          {step === "phone" && (
-            <div className="ml-11 space-y-3">
-              <button
-                onClick={handlePhoneRequest}
-                disabled={requestPhoneVerif.isPending}
-                className="flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-50 transition-colors"
-              >
-                📱 {requestPhoneVerif.isPending ? "Getting code..." : "Get Code"}
-              </button>
-
-              <div className="space-y-2">
-                <input
-                  type="text"
-                  value={phoneCode}
-                  onChange={(e) => setPhoneCode(e.target.value)}
-                  placeholder="Enter code"
-                  className="w-full rounded-md border border-border bg-surface-bg px-3 py-2 text-sm text-text-primary"
-                />
-                <button
-                  onClick={handlePhoneConfirm}
-                  disabled={confirmPhoneVerif.isPending}
-                  className="flex w-full items-center justify-center gap-2 rounded-md bg-success px-4 py-2 text-sm font-medium text-white hover:bg-green-600 disabled:opacity-50 transition-colors"
-                >
-                  ✅ {confirmPhoneVerif.isPending ? "Verifying..." : "Verify"}
-                </button>
               </div>
 
-              {phoneError && <p className="text-xs text-error">{phoneError}</p>}
+              {step === "phone" && (
+                <div className="ml-11 space-y-3">
+                  <button
+                    onClick={handlePhoneRequest}
+                    disabled={requestPhoneVerif.isPending || phoneCooldown.isCoolingDown}
+                    className="flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-50 transition-colors"
+                  >
+                    📱{" "}
+                    {requestPhoneVerif.isPending
+                      ? "Getting code..."
+                      : phoneCodeSent
+                        ? phoneCooldown.isCoolingDown
+                          ? `Resend code (${phoneCooldown.secondsLeft}s)`
+                          : "Resend code"
+                        : "Get Code"}
+                  </button>
+
+                  <DevCodeBanner code={devCode} onDismiss={() => setDevCode(undefined)} />
+
+                  <div className="space-y-2">
+                    <input
+                      type="text"
+                      value={phoneCode}
+                      onChange={(e) => setPhoneCode(e.target.value)}
+                      placeholder="Enter code"
+                      className="w-full rounded-md border border-border bg-surface-bg px-3 py-2 text-sm text-text-primary"
+                    />
+                    <button
+                      onClick={handlePhoneConfirm}
+                      disabled={confirmPhoneVerif.isPending}
+                      className="flex w-full items-center justify-center gap-2 rounded-md bg-success px-4 py-2 text-sm font-medium text-white hover:bg-green-600 disabled:opacity-50 transition-colors"
+                    >
+                      ✅ {confirmPhoneVerif.isPending ? "Verifying..." : "Verify"}
+                    </button>
+                  </div>
+
+                  {phoneError && (
+                    <p role="alert" className="text-xs text-error">
+                      {phoneError}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
-          )}
-        </div>
+          </>
+        )}
 
         {/* Action Buttons */}
         <div className="flex gap-3">
-          {step === "phone" && (
-            <button
-              onClick={() => setStep("email")}
-              className="flex-1 rounded-md border border-border px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-bg transition-colors"
-            >
-              Back
-            </button>
-          )}
           <button
             onClick={onClose}
             className="flex-1 rounded-md border border-border px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-bg transition-colors"
@@ -284,6 +368,7 @@ function ProposalFormModal({
 }: ProposalFormModalProps) {
   const submitProposal = useSubmitProposal(opportunityId);
   const [showVerificationModal, setShowVerificationModal] = useState(false);
+  const [justVerified, setJustVerified] = useState(false);
 
   const [formData, setFormData] = useState({
     coverLetter: "",
@@ -383,6 +468,7 @@ function ProposalFormModal({
         setFormData({ coverLetter: "", technicalApproach: "", timeline: "", budget: "" });
         setMilestones([]);
         setPortfolioRefs("");
+        setJustVerified(false);
         onClose();
       } catch (err) {
         console.error("Error submitting proposal:", err);
@@ -394,30 +480,12 @@ function ProposalFormModal({
     setShowVerificationModal(true);
   }
 
-  async function handleVerificationComplete() {
-    // After verification, submit proposal
-    try {
-      const payload: CreateProposalPayload = {
-        coverLetter: formData.coverLetter,
-        technicalApproach: formData.technicalApproach,
-        timeline: formData.timeline,
-        budget: formData.budget,
-        proposedMilestones: milestones,
-        portfolioRefs: portfolioRefs
-          .split("\n")
-          .map((ref) => ref.trim())
-          .filter((ref) => ref.length > 0),
-      };
-      console.log("Submitting proposal after verification:", payload);
-      await submitProposal.mutateAsync(payload);
-      setFormData({ coverLetter: "", technicalApproach: "", timeline: "", budget: "" });
-      setMilestones([]);
-      setPortfolioRefs("");
-      setShowVerificationModal(false);
-      onClose();
-    } catch (err) {
-      console.error("Error submitting proposal:", err);
-    }
+  function handleVerificationComplete() {
+    // Deliberately does NOT submit. The form state above is untouched, so
+    // closing the verification modal returns the user to their filled-in
+    // proposal, and they decide when to press Submit Proposal.
+    setShowVerificationModal(false);
+    setJustVerified(true);
   }
 
   if (!isOpen) return null;
@@ -621,6 +689,18 @@ function ProposalFormModal({
               </p>
             </div>
           </div>
+
+          {justVerified && userIsVerified && (
+            <div
+              role="status"
+              className="mb-4 rounded-md border border-success/20 bg-success/10 p-3"
+            >
+              <p className="text-xs font-medium text-success">
+                Your email and phone number are verified. Review your proposal,
+                then press Submit Proposal.
+              </p>
+            </div>
+          )}
 
           {submitProposal.error && (
             <div className="mb-4 rounded-md border border-error/20 bg-error/10 p-3">

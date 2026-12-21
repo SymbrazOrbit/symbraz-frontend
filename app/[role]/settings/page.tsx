@@ -17,6 +17,14 @@ import {
   useConfirmPhoneVerification,
 } from "@/hooks/useSettings";
 import { getApiErrorMessage } from "@/lib/get-api-error-message";
+import {
+  RESEND_COOLDOWN_SECONDS,
+  getVerificationErrorMessage,
+  isRateLimited,
+} from "@/lib/verification-errors";
+import { useCooldown } from "@/hooks/useCooldown";
+import { DevCodeBanner } from "@/components/verification/dev-code-banner";
+import type { VerificationRequestResult } from "@/lib/api/verification";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
@@ -37,22 +45,31 @@ function VerificationRow({
   label: string;
   icon: React.ReactNode;
   isVerified: boolean;
-  onRequest: () => Promise<void>;
-  onConfirm: (code: string) => Promise<void>;
+  onRequest: () => Promise<VerificationRequestResult>;
+  onConfirm: (code: string) => Promise<unknown>;
   isRequesting: boolean;
   isConfirming: boolean;
 }) {
   const [codeSent, setCodeSent] = useState(false);
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [devCode, setDevCode] = useState<string | undefined>();
+  const cooldown = useCooldown(RESEND_COOLDOWN_SECONDS);
 
   async function handleRequest() {
     setError(null);
     try {
-      await onRequest();
+      const result = await onRequest();
       setCodeSent(true);
+      setDevCode(result.devCode);
+      cooldown.start();
     } catch (err) {
-      setError(getApiErrorMessage(err));
+      setError(getVerificationErrorMessage(err));
+      if (isRateLimited(err)) {
+        // A code was requested very recently and is still usable.
+        setCodeSent(true);
+        cooldown.start();
+      }
     }
   }
 
@@ -63,16 +80,20 @@ function VerificationRow({
       return;
     }
     try {
+      // Resolves only once the backend accepted the code AND the refreshed
+      // user data reports this contact as verified.
       await onConfirm(code.trim());
       setCodeSent(false);
       setCode("");
+      setDevCode(undefined);
     } catch (err) {
       setError(getApiErrorMessage(err));
     }
   }
 
   return (
-    <div className="flex flex-col gap-3 border-b border-border py-4 last:border-0 sm:flex-row sm:items-center sm:justify-between">
+    <div className="border-b border-border py-4 last:border-0">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-3">
         <div className="rounded-md bg-surface-bg p-2 text-text-secondary">{icon}</div>
         <div>
@@ -107,10 +128,33 @@ function VerificationRow({
           >
             {codeSent ? "Confirm" : "Send code"}
           </Button>
+          {codeSent && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={handleRequest}
+              disabled={isRequesting || isConfirming || cooldown.isCoolingDown}
+            >
+              {cooldown.isCoolingDown
+                ? `Resend code (${cooldown.secondsLeft}s)`
+                : "Resend code"}
+            </Button>
+          )}
         </div>
       )}
 
-      {error && <p className="text-xs text-error sm:ml-auto">{error}</p>}
+      {error && (
+        <p role="alert" className="text-xs text-error sm:ml-auto">
+          {error}
+        </p>
+      )}
+    </div>
+    {!isVerified && (
+      <div className="mt-3">
+        <DevCodeBanner code={devCode} onDismiss={() => setDevCode(undefined)} />
+      </div>
+    )}
     </div>
   );
 }

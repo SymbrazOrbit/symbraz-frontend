@@ -134,7 +134,3 @@ export interface CreateProposalPayload {
   proposedMilestones: ProposedMilestone[];
   portfolioRefs?: string[];
 }
-
-export interface VerifyCodePayload {
-  code: string;
-}
